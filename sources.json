@@ -12,7 +12,8 @@
     {"slug": "viofo_workbench", "repo": "ha_app_viofo", "path": "viofo_workbench"},
     {"slug": "whisper_vulkan", "repo": "ha_app_whisper_vulkan", "path": "whisper_vulkan"},
     {"slug": "ha_soc_probe", "repo": "ha_Int_soc", "path": "ha_soc_probe"},
-    {"slug": "ha_soc_terminal", "repo": "ha_Int_soc", "path": "ha_soc_terminal"}
+    {"slug": "ha_soc_terminal", "repo": "ha_Int_soc", "path": "ha_soc_terminal"},
+    {"slug": "searxng", "repo": "ha_app_searxng", "path": "searxng"}
   ],
   "marketplace": [
     {"repo": "ha_Int_soc", "name": "HA SOC", "category": "integration"},
