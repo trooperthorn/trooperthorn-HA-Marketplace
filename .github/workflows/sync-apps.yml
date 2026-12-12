@@ -1,4 +1,5 @@
-# Pull each app at its source's latest release and open one pull request with the changes.
+# Pull each app at its source's latest release and, once every folder matches its source,
+# merge the change into main through a pull request (main only accepts pull requests).
 # Needs "Allow GitHub Actions to create and approve pull requests" (Settings > Actions > General).
 name: Sync apps
 
@@ -30,7 +31,7 @@ jobs:
         run: |
           python scripts/sync_apps.py sync
           python scripts/sync_apps.py check
-      - name: Open or update the sync pull request
+      - name: Open and merge the sync pull request
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -49,3 +50,4 @@ jobs:
           gh pr view "$branch" >/dev/null 2>&1 \
             && gh pr edit "$branch" --body "$body" \
             || gh pr create --base main --head "$branch" --title "Sync apps from their latest source releases" --body "$body"
+          gh pr merge "$branch" --squash --delete-branch

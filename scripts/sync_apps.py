@@ -31,7 +31,6 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCES = ROOT / "sources.json"
 LOCK = ROOT / "sources.lock.json"
 README = ROOT / "README.md"
-HUB_URL = "https://github.com/trooperthorn/trooperthorn-hacs"
 
 
 def _get(url: str, accept: str = "application/vnd.github+json") -> bytes:
