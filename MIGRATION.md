@@ -47,9 +47,36 @@ restore the partial backup from step 1.
 
 ## Apps that need extra care
 
-- **technitium_dns:** if it serves house DNS, the switch is a DNS outage. Point the router or
-  DHCP at a fallback resolver first, back up the Technitium settings from its web UI's Settings page,
-  import them in the new app, check it answers, then point clients back.
+- **technitium_dns:** use [the order below](#technitium_dns-install-before-you-stop-the-old-one),
+  not the general steps above.
 - **app_kiosk:** a display that loads the old ingress URL needs the new one.
 - **ha_soc_probe, ha_soc_terminal:** the HA SOC integration finds them by app name and slug suffix,
   so it follows the new IDs on its own. Do not run the old and new copy at the same time.
+
+## technitium_dns: install before you stop the old one
+
+When Technitium is the DNS server for the Home Assistant host itself, the general order above
+fails. Installing the app builds its image on the host, and the build downloads the Technitium
+base image from Docker Hub. With the old Technitium stopped or removed, the host cannot look up
+`registry-1.docker.io`, and the install fails with `lookup registry-1.docker.io: no such host`
+in the Supervisor log. Installing does not start the app, so the new copy can be installed while
+the old one still holds port 53.
+
+1. **Back up.** In the old Technitium's web console, Settings > Backup Settings: download the
+   backup file (zones, settings, block lists, users). Also make a partial Home Assistant backup
+   with the old app selected.
+2. **Install the new app** from this repository while the old one keeps running. Paste the old
+   app's Configuration and Network values, but do not start it yet.
+3. **Stop the old app.** DNS is down from here until step 4 finishes, so keep this short; to
+   avoid the outage, point the router or DHCP at a fallback resolver first.
+4. **Start the new app.** It starts with an empty configuration.
+5. **Restore the settings:** in the new app's web console, Settings > Restore Settings, upload
+   the file from step 1.
+6. **Check it answers:** `nslookup home-assistant.io <host address>` from a LAN client, then
+   point clients back if you used a fallback resolver.
+7. **Uninstall the old app** only after the new one has answered for a while, then remove the
+   old repository URL.
+
+**Rollback:** stop the new app, start the old one. If the old one is already uninstalled,
+point the router or DHCP at another resolver first, then restore the partial backup from step 1:
+the restore may have to rebuild the app, and that needs DNS too.
