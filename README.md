@@ -1,12 +1,12 @@
-# trooperthorn-hacs
+# trooperthorn-HA-Marketplace
 
 One place to install every TrooperThorn Home Assistant app, integration and dashboard card.
 
 ## Apps: add once, get all of them
 
-[![Add this app repository to your Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Ftrooperthorn%2Ftrooperthorn-hacs)
+[![Add this app repository to your Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Ftrooperthorn%2Ftrooperthorn-HA-Marketplace)
 
-Or: **Settings > Apps > App store > ⋮ > Repositories**, add `https://github.com/trooperthorn/trooperthorn-hacs`.
+Or: **Settings > Apps > App store > ⋮ > Repositories**, add `https://github.com/trooperthorn/trooperthorn-HA-Marketplace`.
 Every app below then shows up in the App store.
 
 Already running one of these apps from its own repository? Read [MIGRATION.md](MIGRATION.md) first:
@@ -30,7 +30,8 @@ the hub copy is a different app to the Supervisor, with its own settings folder.
 
 Each app folder here is an exact copy of the app folder in its source repository at that
 repository's latest release. Changes go to the source repository, never here; the daily
-[sync workflow](.github/workflows/sync-apps.yml) opens a pull request when a source releases.
+[sync workflow](.github/workflows/sync-apps.yml) merges a source's new release here on its own,
+after checking every folder against its source.
 
 ## Integrations and dashboard cards: one click each
 
