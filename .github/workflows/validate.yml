@@ -1,0 +1,32 @@
+# Every app folder must be an unmodified copy of its source at the pinned commit.
+# Linting the apps themselves happens in their source repositories.
+name: Validate
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hub:
+    name: App folders match their sources
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.14"
+      - run: pip install pyyaml
+      - name: repository.yaml parses and names the hub
+        run: python -c "import yaml; assert yaml.safe_load(open('repository.yaml'))['name']"
+      - name: Folders match sources.lock.json
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python scripts/sync_apps.py check
+      - name: README index is current
+        run: |
+          python scripts/sync_apps.py readme
+          git diff --exit-code README.md

@@ -1,0 +1,114 @@
+# AppArmor profile for the HA SOC Terminal add-on.
+#
+# Same contract as ha_soc_probe/apparmor.txt (developers.home-assistant
+# docs/apps/presentation.md, "AppArmor"): a file named apparmor.txt beside
+# config.yaml is loaded by the Supervisor as the container's profile, named
+# after the slug. Loaded on a live Supervisor on 2026-09-10: the first
+# version granted `ix` without `r` on the s6 boot chain and stopped the
+# container at "/bin/sh: can't open '/init': Permission denied", the failure
+# the Probe's profile comment predicts. Every path that holds a script now
+# carries `r` as well as `ix`.
+#
+# What this profile is FOR: a terminal legitimately reads, writes and
+# executes broadly inside its own container and inside /homeassistant, so
+# file access is granted at the directory level rather than enumerated.
+# What it withholds is capability and network: no capability at all beyond
+# what the base image's s6 needs, and TCP only, for the ttyd listener and
+# the start script's call to http://supervisor. There is no raw socket and
+# no netlink, so nothing in this shell can sniff or reshape the network
+# even if a tool for that were ever added to the image.
+
+#include <tunables/global>
+
+profile ha_soc_terminal flags=(attach_disconnected,mediate_deleted) {
+  #include <abstractions/base>
+
+  # s6 sends the service TERM on stop; the wrapper's trap runs at exit.
+  signal (send) set=(kill,term,int,hup,cont),
+  signal (receive),
+
+  # sshd for the SFTP service (phase 3): privilege separation drops the
+  # network-facing process to the sshd account (setuid, setgid), the login
+  # is chrooted into /homeassistant (sys_chroot), and the chroot must be
+  # root-owned, which sshd checks with fowner. Nothing else is granted; in
+  # particular no net_bind_service, because 2222 is unprivileged, and no
+  # dac_override, so a file the root session cannot open stays closed.
+  capability setuid,
+  capability setgid,
+  capability sys_chroot,
+  capability fowner,
+  capability kill,
+
+  # ttyd listens on TCP; bashio's curl reaches http://supervisor over TCP
+  # and resolves it over UDP. No raw, no packet, no netlink.
+  network inet tcp,
+  network inet6 tcp,
+  network inet udp,
+  network inet6 udp,
+  unix,
+
+  # Directory listings everywhere, read-only. libwebsockets scans /usr/lib
+  # for its event-loop plugin before ttyd can start (the third live-install
+  # failure: "Scandir on '/usr/lib' failed, errno 13"), and bash completion,
+  # ls and nano list directories constantly. File contents stay governed by
+  # the rules below; this grants the entries, not the bytes.
+  / r,
+  /**/ r,
+
+  # s6-overlay boot chain and the base image's programs. Scripts need `r`
+  # as well as `ix` because the interpreter opens the file; see the Probe's
+  # profile for the full reasoning.
+  /init rix,
+  /bin/** rix,
+  /sbin/** rix,
+  /usr/bin/** rix,
+  /usr/sbin/** rix,
+  /usr/local/bin/** rix,
+  /run/{s6,s6-rc*,service}/** rix,
+  /package/** rix,
+  /command/** rix,
+  /etc/services.d/** rwix,
+  /etc/cont-init.d/** rwix,
+  /etc/cont-finish.d/** rwix,
+  /run/{,**} rwk,
+  /usr/lib/bashio/** rix,
+  /usr/lib/** rm,
+  /lib/** rm,
+  /usr/share/** r,
+  /etc/** r,
+  # The CGI scripts busybox httpd runs for the one-shot run/transcript
+  # listener on :7682; its generated config lives under /data with the
+  # paired secret because the root filesystem is read-only here.
+  /www/ r,
+  /www/** rix,
+  /tmp/ r,
+  /tmp/** rwk,
+
+  # Pseudo-terminals for ttyd and script.
+  /dev/tty rw,
+  /dev/ptmx rw,
+  /dev/pts/ r,
+  /dev/pts/** rw,
+  /dev/null rw,
+  /dev/urandom r,
+
+  # The shell's home, the app's state (transcripts, history, options), and
+  # the configuration directory it was mapped for. These are the only
+  # writable trees outside the s6 and /tmp paths above.
+  /root/ r,
+  /root/** rwk,
+  # sshd's privilege-separation directory and its own re-exec.
+  /var/empty/ r,
+  /usr/sbin/sshd rix,
+  /usr/lib/ssh/** rix,
+  /data/ r,
+  /data/** rwk,
+  /homeassistant/ r,
+  /homeassistant/** rwk,
+
+  # Own-process and system reads for bash, ls, and the readers.
+  @{PROC}/ r,
+  @{PROC}/** r,
+  /sys/ r,
+  /sys/** r,
+}

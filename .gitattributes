@@ -1,0 +1,2 @@
+# App folders are byte-for-byte copies of their sources; never convert line endings.
+* -text

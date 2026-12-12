@@ -1,0 +1,97 @@
+configuration:
+  dns_server_domain:
+    name: DNS Server Domain
+    description: >-
+      Fully qualified domain name this server uses to identify itself. Read
+      only on first start; changing it later has no effect. Leave blank to
+      use Technitium's own default.
+  admin_password:
+    name: Initial Admin Password
+    description: >-
+      Optional. Used only to set the initial admin account on first start.
+      Leave blank to have the app generate a random password and log it once;
+      see the app documentation for how to retrieve it. Read only on first
+      start; changing it later has no effect. Stored in Supervisor's option
+      file in plaintext for the life of the install if you set it here.
+  prefer_ipv6:
+    name: Prefer IPv6
+    description: >-
+      Use IPv6 for outbound queries whenever possible. Read only on first
+      start.
+  recursion:
+    name: Recursion Policy
+    description: >-
+      Who this server will resolve recursive queries for: Allow (everyone),
+      Deny (authoritative only), AllowOnlyForPrivateNetworks, or
+      UseSpecifiedNetworkACL (see Recursion Network ACL). Read only on first
+      start.
+  recursion_network_acl:
+    name: Recursion Network ACL
+    description: >-
+      Comma-separated list of IP addresses or networks allowed to make
+      recursive queries. Only used when Recursion Policy is
+      UseSpecifiedNetworkACL. Read only on first start.
+  enable_blocking:
+    name: Enable Blocking
+    description: >-
+      Enable domain blocking using the Blocked Zone and any configured block
+      lists. Read only on first start.
+  block_list_urls:
+    name: Block List URLs
+    description: >-
+      Comma-separated list of block list URLs to subscribe to. Only used
+      when Enable Blocking is on. Read only on first start.
+  forwarders:
+    name: Forwarders
+    description: >-
+      Comma-separated list of upstream forwarder addresses, applied
+      globally to every query this server does not answer authoritatively.
+      Leave this blank if most of your traffic is internet lookups and you
+      only need one internal domain (e.g. a Windows AD domain) resolved by
+      another server: setting Forwarders here would send ALL queries,
+      internet included, to these addresses instead of letting this server
+      resolve them itself. For a single internal domain, add a Conditional
+      Forwarder zone in Technitium's own web console after first start
+      instead (Zones > Add Zone > Conditional Forwarder) -- it forwards only
+      that domain's queries and leaves everything else to this server's own
+      recursion. Read only on first start.
+  forwarder_protocol:
+    name: Forwarder Protocol
+    description: >-
+      Protocol used to reach the addresses in Forwarders above: Udp, Tcp,
+      Tls, Https, or HttpsJson. Only used when Forwarders is set, and only
+      applies to that global forwarder list, not to any Conditional
+      Forwarder zone configured separately in Technitium's own web console
+      (each such zone picks its own protocol there; Udp is the usual choice
+      for an internal server like a Windows AD DNS server on the same LAN).
+      Read only on first start.
+  log_max_log_file_days:
+    name: Log Retention (days)
+    description: >-
+      Number of days of log files to keep under this app's data directory.
+      Applied on every start.
+  web_console_access_log_retention_days:
+    name: Web Console Access Log Retention (days)
+    description: >-
+      Number of days of the web console's Ingress access log to keep, for
+      the SOC audit trail. Unlike every other option here, this one is
+      applied on every start, not just the first.
+
+network:
+  53/TCP: DNS over TCP, for LAN clients using this server as their resolver.
+  53/UDP: DNS over UDP, for LAN clients using this server as their resolver.
+  853/TCP: >-
+    DNS-over-TLS (DoT), standard port 853. Off until enabled with a
+    certificate in Technitium's own web console.
+  443/TCP: >-
+    DNS-over-HTTPS (DoH), standard port 443. Off until enabled with a
+    certificate in Technitium's own web console.
+  443/UDP: >-
+    DNS-over-QUIC (DoQ), standard port 443. Off until enabled with a
+    certificate in Technitium's own web console.
+  5382/TCP: >-
+    Read-only monitoring API for Observe or similar tools. Off until
+    mapped; typically map it to host port 5380. Serves only an allow-list
+    of read-only Technitium API paths (dashboard stats, update check,
+    session info) and Technitium's own user token is still required on
+    every call. The web console is not served here; it stays Ingress-only.

@@ -1,0 +1,68 @@
+{
+  "app_kiosk": {
+    "path": "wayland-kiosk",
+    "ref": "release:v2026.12.08.2",
+    "repo": "ha_app_kiosk",
+    "sha": "0c3eefb4a365b02098a6e2d31b87466045bea0d8"
+  },
+  "config_sync": {
+    "path": "config_sync",
+    "ref": "release:v2026.10.10.1",
+    "repo": "ha_app_config_sync",
+    "sha": "431d2d2fe018bbd196d609701c951105d3c7a460"
+  },
+  "dynglance": {
+    "path": "ha-addon/dynglance",
+    "ref": "release:2026.12.07.2",
+    "repo": "ha_app_dynglance",
+    "sha": "731a378cd651e33955c48cf33eab376d745d21e6"
+  },
+  "grafana": {
+    "path": "grafana",
+    "ref": "release:v2026.09.17.5",
+    "repo": "ha_app_grafana",
+    "sha": "0e6a283506ce164b63d2eb2f835323db4b52df63"
+  },
+  "ha_soc_probe": {
+    "path": "ha_soc_probe",
+    "ref": "release:v2026.12.11.1",
+    "repo": "ha_Int_soc",
+    "sha": "097dffb6204ad780d5c7b383b187994a2aa0d9a2"
+  },
+  "ha_soc_terminal": {
+    "path": "ha_soc_terminal",
+    "ref": "release:v2026.12.11.1",
+    "repo": "ha_Int_soc",
+    "sha": "097dffb6204ad780d5c7b383b187994a2aa0d9a2"
+  },
+  "music_assistant_lm": {
+    "path": "music_assistant_lm",
+    "ref": "release:v2026.12.07.1",
+    "repo": "ha_app_music_assistant",
+    "sha": "02deec25813e2793a3cf22bddc40d28ea6ef66df"
+  },
+  "tar1090": {
+    "path": "tar1090",
+    "ref": "branch:master",
+    "repo": "ha_app_tar1090",
+    "sha": "d5b34a656b7a92cd6ae27e4669be5f886166bae8"
+  },
+  "technitium_dns": {
+    "path": "technitium_dns",
+    "ref": "release:v2026.12.08.1",
+    "repo": "ha_app_technitium_dns",
+    "sha": "e087f966f737c7fa576d5409ac854ab404eee8d2"
+  },
+  "viofo_workbench": {
+    "path": "viofo_workbench",
+    "ref": "branch:main",
+    "repo": "ha_app_viofo",
+    "sha": "d76705d77fdbf1eb4f92d9a241c87c8c09d546f8"
+  },
+  "whisper_vulkan": {
+    "path": "whisper_vulkan",
+    "ref": "branch:main",
+    "repo": "ha_app_whisper_vulkan",
+    "sha": "cb8e5ad441f45b4c4ae84d81246709124b52f70b"
+  }
+}
