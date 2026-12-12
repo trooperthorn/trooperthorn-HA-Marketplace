@@ -1,6 +1,7 @@
 {
   "owner": "trooperthorn",
   "apps": [
+    {"slug": "chrony", "repo": "ha_app_chrony", "path": "chrony"},
     {"slug": "config_sync", "repo": "ha_app_config_sync", "path": "config_sync"},
     {"slug": "dynglance", "repo": "ha_app_dynglance", "path": "ha-addon/dynglance"},
     {"slug": "grafana", "repo": "ha_app_grafana", "path": "grafana"},

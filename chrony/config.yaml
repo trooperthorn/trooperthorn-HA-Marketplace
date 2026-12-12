@@ -1,0 +1,50 @@
+---
+name: chrony (local NTP with logging)
+version: "2026.12.12.1"
+slug: chrony
+description: >-
+  Local NTP server that logs its sync status and its clients, and can force
+  NTP on chosen interfaces to itself.
+url: https://github.com/trooperthorn/ha_app_chrony
+stage: experimental
+startup: system
+arch:
+  - aarch64
+  - amd64
+hassio_api: true
+init: false
+host_network: true
+privileged:
+  - SYS_TIME
+  - NET_ADMIN
+backup_exclude:
+  - "chrony/log/**"
+options:
+  set_system_clock: false
+  mode: pool
+  ntp_pool: pool.ntp.org
+  ntp_server: []
+  allow:
+    - 192.168.0.0/16
+  emitter_interval_seconds: 60
+  client_stale_minutes: 60
+  offset_threshold_ms: 10
+  syslog_host: ""
+  syslog_port: 5514
+  enforce_interfaces: []
+schema:
+  log_level: list(trace|debug|info|notice|warning|error|fatal)?
+  set_system_clock: bool
+  ntp_pool: str?
+  ntp_server:
+    - str?
+  mode: list(pool|server)
+  allow:
+    - str
+  emitter_interval_seconds: int(10,3600)
+  client_stale_minutes: int(1,10080)
+  offset_threshold_ms: int(1,10000)
+  syslog_host: str?
+  syslog_port: port
+  enforce_interfaces:
+    - str?
