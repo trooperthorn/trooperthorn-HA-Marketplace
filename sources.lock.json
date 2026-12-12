@@ -19,9 +19,9 @@
   },
   "dynglance": {
     "path": "ha-addon/dynglance",
-    "ref": "release:2026.12.07.2",
+    "ref": "release:2026.12.12.1",
     "repo": "ha_app_dynglance",
-    "sha": "731a378cd651e33955c48cf33eab376d745d21e6"
+    "sha": "c290230c6aca2e6868f8986899663acad3875c34"
   },
   "grafana": {
     "path": "grafana",
@@ -46,6 +46,12 @@
     "ref": "release:v2026.12.07.1",
     "repo": "ha_app_music_assistant",
     "sha": "02deec25813e2793a3cf22bddc40d28ea6ef66df"
+  },
+  "searxng": {
+    "path": "searxng",
+    "ref": "release:v2026.12.12.1",
+    "repo": "ha_app_searxng",
+    "sha": "543ea8ae5be2d57011a1c3f5cdb598cac577efb1"
   },
   "tar1090": {
     "path": "tar1090",

@@ -20,6 +20,7 @@ its ingress URL. Installing both at once runs two copies.
 | whisper_vulkan | https://github.com/trooperthorn/ha_app_whisper_vulkan | `e486d045_whisper_vulkan` | `dbe02451_whisper_vulkan` |
 | ha_soc_probe | https://github.com/trooperthorn/ha_Int_soc | `9ddefa12_ha_soc_probe` | `dbe02451_ha_soc_probe` |
 | ha_soc_terminal | https://github.com/trooperthorn/ha_Int_soc | `9ddefa12_ha_soc_terminal` | `dbe02451_ha_soc_terminal` |
+| searxng | https://github.com/DDanii/HA-Add-ons-by-DDanii | `57fef649_searxng` | `dbe02451_searxng` |
 
 The old IDs assume the repository was added with exactly that URL (no `.git`, no trailing slash).
 Confirm yours with `ha apps` (or `ha addons`) in the SSH terminal before you start.
@@ -50,6 +51,9 @@ restore the partial backup from step 1.
 - **technitium_dns:** use [the order below](#technitium_dns-install-before-you-stop-the-old-one),
   not the general steps above.
 - **app_kiosk:** a display that loads the old ingress URL needs the new one.
+- **searxng:** replaces DDanii's app, whose author deprecated it. Copy `settings.yml` (and a changed
+  `custom.sh`) from `/addon_configs/57fef649_searxng/` to `/addon_configs/dbe02451_searxng/`. The hub copy
+  does not map host port 8080 by default; map it again in the Network tab if you used it.
 - **ha_soc_probe, ha_soc_terminal:** the HA SOC integration finds them by app name and slug suffix,
   so it follows the new IDs on its own. Do not run the old and new copy at the same time.
 

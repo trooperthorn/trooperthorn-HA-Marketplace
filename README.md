@@ -17,7 +17,7 @@ the hub copy is a different app to the Supervisor, with its own settings folder.
 | --- | --- | --- | --- |
 | chrony (local NTP with logging) | Local NTP server that logs its sync status and its clients, and can force NTP on chosen interfaces to itself. | 2026.12.12.1 | [ha_app_chrony](https://github.com/trooperthorn/ha_app_chrony) |
 | Config Sync (Forgejo) | Two-way git synchronization of the Home Assistant configuration directory with a Forgejo (or any git) repository. Runs on the Home Assistant host, so no workstation, scheduled task, or inbound SSH is involved: host changes are committed and pushed, repository changes are pulled into /config. | 2026.10.10.1 | [ha_app_config_sync](https://github.com/trooperthorn/ha_app_config_sync) |
-| DynGlance | Self-hosted dashboard (Glance fork) with dynamic widgets, run as a Home Assistant add-on | 2026.12.07.2 | [ha_app_dynglance](https://github.com/trooperthorn/ha_app_dynglance) |
+| DynGlance | Self-hosted dashboard (Glance fork) with dynamic widgets, run as a Home Assistant add-on | 2026.12.12.1 | [ha_app_dynglance](https://github.com/trooperthorn/ha_app_dynglance) |
 | Grafana (hardened) | Grafana OSS behind Home Assistant Ingress with per-user roles, the SolarWinds SWIS data source built in, a recorded local-only terminal, and a custom AppArmor profile | 2026.09.17.5 | [ha_app_grafana](https://github.com/trooperthorn/ha_app_grafana) |
 | HAOS Wayland Kiosk | Wayland-native kiosk dashboard using Cage and Chromium | 2026.12.08.2 | [ha_app_kiosk](https://github.com/trooperthorn/ha_app_kiosk) |
 | Music Assistant (Library Manager) | Music Assistant server with the trooperthorn library-manager frontend (desktop source tree, browser strip, dense track grid, queue and selected-item panes). Tracks the upstream server release. | 2026.12.07.1 | [ha_app_music_assistant](https://github.com/trooperthorn/ha_app_music_assistant) |
@@ -27,6 +27,7 @@ the hub copy is a different app to the Supervisor, with its own settings folder.
 | Whisper Vulkan | Local speech recognition with whisper.cpp and AMD Vulkan | 0.1.0 (default branch, no release yet) | [ha_app_whisper_vulkan](https://github.com/trooperthorn/ha_app_whisper_vulkan) |
 | HA SOC Probe | Optional host-level companion for the HA SOC integration. Reports the real listening TCP ports, can expose opt-in SNMPv3 AuthPriv telemetry, and can read and (opt-in, per proposed change) write the host's firewall rules on HA SOC's behalf. These are things a Python integration structurally cannot do from inside its own container, even on Home Assistant OS. | 2026.12.11.1 | [ha_Int_soc](https://github.com/trooperthorn/ha_Int_soc) |
 | HA SOC Terminal | A recorded bash terminal for the HA SOC integration that executes only on this Home Assistant server. No SSH client, no host shell, no shared sessions; every session is written to a transcript. Design and limits are in docs/TERMINAL-DESIGN.md of the HA SOC repository. | 2026.12.11.1 | [ha_Int_soc](https://github.com/trooperthorn/ha_Int_soc) |
+| SearXNG | SearXNG is a metasearch engine. | 2026.12.12.1 | [ha_app_searxng](https://github.com/trooperthorn/ha_app_searxng) |
 <!-- apps:end -->
 
 Each app folder here is an exact copy of the app folder in its source repository at that
