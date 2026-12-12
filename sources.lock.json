@@ -5,6 +5,12 @@
     "repo": "ha_app_kiosk",
     "sha": "0c3eefb4a365b02098a6e2d31b87466045bea0d8"
   },
+  "chrony": {
+    "path": "chrony",
+    "ref": "release:v2026.12.12.1",
+    "repo": "ha_app_chrony",
+    "sha": "4b7c14f1889c7ceadad3b3034ed7f4f27421d4bc"
+  },
   "config_sync": {
     "path": "config_sync",
     "ref": "release:v2026.10.10.1",

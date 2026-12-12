@@ -1,0 +1,80 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+# ==============================================================================
+# Home Assistant Community App: chrony
+# Configures chrony
+# ==============================================================================
+readonly CHRONY_CONF='/etc/chrony/chrony.conf'
+declare mode
+declare -a serverlist
+
+# Check running mode
+if bashio::config.equals 'mode' 'pool' \
+    && bashio::config.is_empty 'ntp_pool';
+then
+    bashio::log.fatal
+    bashio::log.fatal 'Configuration of this app is incomplete.'
+    bashio::log.fatal
+    bashio::log.fatal 'pool mode is configured but the ntp_pool'
+    bashio::log.fatal 'is empty'
+    bashio::log.fatal
+    bashio::log.fatal 'If using pool mode please set the'
+    bashio::log.fatal '"ntp_pool" option in the app'
+    bashio::log.fatal 'configuration.'
+    bashio::log.fatal
+    bashio::exit.nok
+fi
+
+if bashio::config.equals 'mode' 'server' \
+    && bashio::config.is_empty 'ntp_server';
+then
+    bashio::log.fatal
+    bashio::log.fatal 'Configuration of this app is incomplete.'
+    bashio::log.fatal
+    bashio::log.fatal 'server mode is configured but the ntp_server'
+    bashio::log.fatal 'is empty'
+    bashio::log.fatal
+    bashio::log.fatal 'If using server mode please set the'
+    bashio::log.fatal '"ntp_server" option in the app'
+    bashio::log.fatal 'configuration.'
+    bashio::log.fatal
+    bashio::exit.nok
+fi
+
+if bashio::config.is_empty 'allow'; then
+    bashio::exit.nok 'The "allow" option is empty, so chrony would serve no client.'
+fi
+for net in $(bashio::config 'allow'); do
+    if [[ ! "${net}" =~ ^[0-9A-Fa-f:.]+(/[0-9]{1,3})?$ ]]; then
+        bashio::exit.nok "\"allow\" entry '${net}' is not an address or CIDR subnet."
+    fi
+done
+
+for iface in $(bashio::config 'enforce_interfaces'); do
+    if [[ ! "${iface}" =~ ^[A-Za-z0-9_.@-]{1,15}$ ]]; then
+        bashio::exit.nok "\"enforce_interfaces\" entry '${iface}' is not an interface name."
+    fi
+done
+
+if bashio::config.has_value 'syslog_host' \
+    && [[ ! "$(bashio::config 'syslog_host')" =~ ^[A-Za-z0-9.:-]{1,253}$ ]]; then
+    bashio::exit.nok '"syslog_host" is not a host name or address.'
+fi
+
+# Write configuration file
+mode=$(bashio::config 'mode')
+bashio::log.debug "Running in NTP mode: ${mode}"
+for server in $(bashio::config "ntp_${mode}"); do
+    bashio::log.debug "Adding server ${server}"
+    echo "${mode} ${server} iburst" >> ${CHRONY_CONF}
+    serverlist+=("${server}")
+done
+
+echo "initstepslew 10 ${serverlist[*]}" >> ${CHRONY_CONF}
+
+for net in $(bashio::config 'allow'); do
+    echo "allow ${net}" >> ${CHRONY_CONF}
+done
+
+mkdir -p /data/chrony/log
+chown -R chrony:chrony /data/chrony

@@ -8,6 +8,7 @@ its ingress URL. Installing both at once runs two copies.
 
 | Slug | Old repository | Old ID | New ID |
 | --- | --- | --- | --- |
+| chrony | https://github.com/trooperthorn/ha_app_chrony | `64d0a946_chrony` | `61388add_chrony` |
 | config_sync | https://github.com/trooperthorn/ha_app_config_sync | `7064ba90_config_sync` | `61388add_config_sync` |
 | dynglance | https://github.com/trooperthorn/ha_app_dynglance | `71f7cda1_dynglance` | `61388add_dynglance` |
 | grafana | https://github.com/trooperthorn/ha_app_grafana | `814681ae_grafana` | `61388add_grafana` |
@@ -22,6 +23,8 @@ its ingress URL. Installing both at once runs two copies.
 
 The old IDs assume the repository was added with exactly that URL (no `.git`, no trailing slash).
 Confirm yours with `ha apps` (or `ha addons`) in the SSH terminal before you start.
+
+chrony replaces the stock Community app (`a0d7b954_chrony`, from `https://github.com/hassio-addons/repository`) as well. Both bind UDP 123 on the host, so stop the stock app before starting this one, and read the app's DOCS.md for its rollback.
 
 ## Per app, one at a time
 
