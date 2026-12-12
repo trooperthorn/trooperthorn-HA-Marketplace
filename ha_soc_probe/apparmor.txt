@@ -1,0 +1,183 @@
+# AppArmor profile for the HA SOC Probe add-on (work item 2.5, decision D-2).
+#
+# Contract and syntax are grounded in the official Home Assistant add-on
+# documentation (developers.home-assistant, docs/apps/presentation.md,
+# "AppArmor" section, read from the documentation source repository at
+# commit 186ad06 on 2026-08-30): a file named apparmor.txt next to
+# config.yaml is loaded by the Supervisor as the container's primary
+# profile in place of docker-default, the profile is named after the slug
+# from config.yaml, and the s6-overlay/bashio access block below follows
+# the documented example. VERIFICATION STATUS: the syntax follows that
+# documented example, but this profile has not yet been loaded on a live
+# Supervisor (the D-21 verification runs predate it and recorded
+# "apparmor: docker-default, custom profile planned"); the next
+# verification pass should confirm `ha addons info` reports the custom
+# profile and review `journalctl _TRANSPORT="audit"` for denials, per the
+# documentation's own tuning guidance.
+#
+# What this profile is FOR, given that the add-on legitimately holds
+# CAP_NET_ADMIN and (optionally, protection off) the Docker socket: it
+# turns "this container can write anywhere a root process can" into an
+# enumerated surface. There is deliberately no bare `file,` rule (the
+# documented example's broadest grant), so AppArmor's default-deny applies
+# to everything not listed; in particular, every WRITE the Probe services
+# perform lands in /data or /tmp (state files, backups, response bodies),
+# plus the /run and s6 service-tree paths the documented s6 block
+# requires, and any other write is denied by omission. Reads and
+# executions are granted broadly across the system directories because
+# the services are shell scripts that legitimately execute the base
+# image's utilities; narrowing those further is tuning work for a live
+# install's audit log, not something to guess at.
+
+#include <tunables/global>
+
+profile ha_soc_probe flags=(attach_disconnected,mediate_deleted) {
+  #include <abstractions/base>
+
+  # Capabilities: NET_ADMIN is the firewall feature (iptables/ip6tables
+  # against the host's netfilter) and is the only capability config.yaml
+  # requests. NET_RAW was only ever present as a Docker default; no Probe
+  # service is known to use it, and the rule below stays until the
+  # reduced capability test in docs/operations.md has passed on a device.
+  # SETUID/SETGID are for s6-setuidgid dropping the port scanner to nobody,
+  # for the syslog receiver dropping itself to nobody (setgroups, setgid,
+  # setuid) after it binds its socket, and for snmpd dropping to its
+  # separate ha_soc_snmp account; none of them regains privilege afterwards.
+  capability net_admin,
+  capability net_raw,
+  # snmpd opens the explicitly configured UDP/161 listener as root, then
+  # drops to ha_soc_snmp. A non-standard high port follows the same path.
+  # The syslog receiver binds its configured UDP port as root the same way,
+  # so an owner-chosen port below 1024 works, then drops to nobody. A port
+  # change makes it exit so s6 restarts it as root to bind again.
+  capability net_bind_service,
+  capability setuid,
+  capability setgid,
+  # snmpd itself chowns its persistent directory to ha_soc_snmp at every
+  # start and, once dropped, rewrites the localized key database as a
+  # daemon-owned 0600 file. The SNMP supervisor hands both back to
+  # root:ha_soc_snmp before every start, rewrite and delete, which is what
+  # lets this profile go without dac_override, dac_read_search and fowner:
+  # root reads that file again at the next start, and can replace or
+  # delete it when credentials rotate or SNMP is disabled.
+  capability chown,
+  # The SNMP supervisor stops snmpd after snmpd has dropped to
+  # ha_soc_snmp, and signalling a process of another uid needs CAP_KILL.
+  # Without it the stop on credential rotation or disable fails with
+  # EPERM, and snmpd keeps answering with the retired credentials. The
+  # supervisor tests liveness through /proc, not with signals.
+  capability kill,
+
+  # s6 sends the services TERM on stop; the run scripts' timers signal
+  # their own children. The receive rule carries no peer condition because
+  # the runtime profile name the Supervisor assigns (with or without the
+  # repository-hash slug prefix) is not a verified fact, and a stop signal
+  # that cannot be delivered would turn every add-on stop into a SIGKILL.
+  signal (send) set=(kill,term,int,hup,cont),
+  signal (receive),
+
+  # Network: curl to http://supervisor (TCP, plus UDP for DNS), and the
+  # netlink sockets iptables' nf_tables backend uses to program the
+  # kernel (the verified backend on both the add-on and the host).
+  network inet tcp,
+  network inet6 tcp,
+  network inet udp,
+  network inet6 udp,
+  network netlink raw,
+  # The Docker socket for the opt-in resource hard-cap feature is a unix
+  # socket; the socket FILE lives under /run (covered by the s6 block
+  # below, and /var/run is a symlink to /run on the verified host).
+  unix,
+
+  # S6-Overlay tree, per the documented example ("generally don't remove
+  # anything" from this block), with one deliberate difference.
+  #
+  # The documented example opens with a blanket `file,` rule, so its `ix`
+  # entries never need `r`: read is already granted everywhere. This profile
+  # drops `file,` and enumerates paths instead, which means every rule
+  # covering a SCRIPT must grant read as well as execute, because the
+  # interpreter has to open the file. ELF binaries do not need it; the
+  # kernel loads those.
+  #
+  # s6-overlay's boot chain is scripts: /init execs
+  # /package/admin/s6-overlay-<version>/libexec/preinit, which execs stage0,
+  # stage1 and stage2. /command holds execline scripts (with-contenv among
+  # them) alongside binaries, and bashio is sourced shell. Granting `ix`
+  # without `r` on those paths stops the container in preinit with
+  # "/bin/sh: can't open ...: Permission denied" and exit code 2.
+  /init rix,
+  /bin/** rix,
+  /usr/bin/** rix,
+  /run/{s6,s6-rc*,service}/** ix,
+  /package/** rix,
+  /command/** rix,
+  /etc/services.d/** rwix,
+  /etc/cont-init.d/** rwix,
+  /etc/cont-finish.d/** rwix,
+  /run/{,**} rwk,
+  /dev/tty rw,
+
+  # Bashio, per the documented example. Read as well as execute: bashio is
+  # shell that the run scripts source, so the interpreter opens it.
+  /usr/lib/bashio/** rix,
+  /tmp/** rwk,
+
+  # iptables, ip6tables, iptables-save/ip6tables-save, and iproute2's
+  # `ip` live in the sbin directories on the Alpine base image; the
+  # firewall service is the reason this add-on exists, so these are
+  # execute-allowed alongside the bin directories above.
+  /sbin/** ix,
+  /usr/sbin/** ix,
+  /usr/lib/** rm,
+  /lib/** rm,
+
+  # System configuration reads: resolv.conf/hosts for reaching
+  # http://supervisor by name, passwd/group for s6-setuidgid and id, and
+  # the rest of /etc read-only for bashio. Read-only: the only /etc
+  # writes allowed in this profile are the s6 service-tree lines above.
+  /etc/** r,
+
+  # The host's connection tables and interface state: /proc/net is the
+  # entire data source of the port scanner (host_network makes it the
+  # host's real table), and iptables reads its own bookkeeping there too.
+  @{PROC}/net/ r,
+  @{PROC}/net/** r,
+  # Standard MIB data sources used by Net-SNMP's CPU, memory, storage, and
+  # uptime modules. These remain read-only and do not grant host PID
+  # namespace visibility.
+  @{PROC}/stat r,
+  @{PROC}/meminfo r,
+  @{PROC}/uptime r,
+  @{PROC}/loadavg r,
+  @{PROC}/vmstat r,
+  @{PROC}/diskstats r,
+  @{PROC}/mounts r,
+  @{PROC}/filesystems r,
+  @{PROC}/sys/fs/file-nr r,
+  /sys/class/net/ r,
+  /sys/class/net/** r,
+  /sys/devices/** r,
+  # Own-process lookups (busybox id/ps-style helpers and bashio read
+  # /proc/self and per-pid entries of this container's own processes).
+  @{PROC}/@{pid}/** r,
+  @{PROC}/sys/kernel/** r,
+  # Net-SNMP's interface and IP MIB walks read the per-interface sysctls
+  # under /proc/sys/net (ipv6/conf/<if>/forwarding and
+  # ipv6/neigh/<if>/{base_reachable_time_ms,retrans_time_ms}) for every
+  # interface, including each Docker veth. Without this rule every walk
+  # raised AppArmor denials at roughly 100 per second; with auditd on
+  # the host each denial is three audit records (AVC, SYSCALL,
+  # PROCTITLE), which flooded journald at 5,700-9,000 entries a minute,
+  # rotated a 32 MB journal file every six minutes, and pushed the
+  # previous boot's kernel messages out of the journal before the
+  # crash-forensics collector could read them (2026-09-26, HAOS 18.1).
+  # Read-only, and no broader than the /proc/net grant above.
+  @{PROC}/sys/net/ r,
+  @{PROC}/sys/net/** r,
+
+  # The add-on's own persistent volume: state files, the pinned probe
+  # secret, per-test rule backups, options.json. This and /tmp (plus the
+  # documented s6 paths) are the ONLY writable locations in this profile.
+  /data/ r,
+  /data/** rwk,
+}

@@ -1,0 +1,91 @@
+name: "HAOS Wayland Kiosk"
+description: "Wayland-native kiosk dashboard using Cage and Chromium"
+version: "2026.12.08.2"
+breaking_versions:
+  - "2026.09.11.2"
+slug: "app_kiosk"
+init: false
+startup: application
+url: "https://github.com/trooperthorn/ha_app_kiosk/"
+
+# Core and automations communicate over the Supervisor bridge network.
+host_network: false
+apparmor: true
+
+arch:
+  - aarch64
+  - amd64
+
+# Explicit device-node passthrough, not full_access; entries must be
+# individual nodes, not directories. See docs/security.md and
+# docs/operations.md.
+udev: true
+audio: true
+# Device access comes only from the selected device options below.
+# /data is provided by Supervisor; no shared writable mounts are needed.
+
+ulimits:
+  nofile:
+    soft: 65536
+    hard: 65536
+
+# Options with a "?" in the schema and no entry below are optional in the
+# Supervisor sense: the key may be absent. Code reads them with an explicit
+# fallback (ha_dashboard falls back to lovelace). A default here would make
+# the option required. ha_sidebar and ha_theme are read nowhere and kept only
+# so stored values stay valid. api_token is an app-local shared secret for
+# the control API, not a Home Assistant token; see docs/security.md.
+options:
+  ha_url: "http://homeassistant:8123"
+  allow_http: true
+  allow_self_signed: false
+  audio_enabled: true
+  debug_logging: false
+  legacy_drm_commit: false
+  control_api_enabled: false
+  gpu_devices:
+    - /dev/dri/card0
+    - /dev/dri/renderD128
+  input_devices: []
+  browser_refresh: 12000
+  lock_navigation: true
+  allowed_origins: []
+  return_to_dashboard: 0
+  time_zone: "America/Chicago"
+  dark_mode: true
+  screen_timeout: 0
+  rotate_display: "right"
+  login_delay: 10
+  auth_method: "none"
+
+schema:
+  ha_url: url
+  allow_http: bool
+  allow_self_signed: bool
+  self_signed_certificate: str?
+  audio_enabled: bool
+  debug_logging: bool
+  legacy_drm_commit: bool
+  control_api_enabled: bool
+  gpu_devices:
+    - device(subsystem=drm)
+  input_devices:
+    - device(subsystem=input)
+  ha_dashboard: str?
+  browser_refresh: int(0,)
+  lock_navigation: bool
+  allowed_origins:
+    - "str(1,)"
+  return_to_dashboard: int(0,)
+  ha_sidebar: list(full|narrow|none)?
+  ha_theme: str?
+  time_zone: str?
+  dark_mode: bool
+  screen_timeout: int(0,)
+  rotate_display: list(normal|left|right|inverted)
+  ignore_certificate_errors: bool?
+  login_delay: float(0,)
+  auth_method: list(trusted_networks|credentials|none)
+  ha_username: str?
+  ha_password: password?
+  api_token: password?

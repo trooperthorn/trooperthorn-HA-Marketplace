@@ -1,0 +1,51 @@
+# Pull each app at its source's latest release and open one pull request with the changes.
+# Needs "Allow GitHub Actions to create and approve pull requests" (Settings > Actions > General).
+name: Sync apps
+
+on:
+  schedule:
+    - cron: "30 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-apps
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.14"
+      - run: pip install pyyaml
+      - name: Sync and verify
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/sync_apps.py sync
+          python scripts/sync_apps.py check
+      - name: Open or update the sync pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet && [ -z "$(git ls-files --others --exclude-standard)" ]; then
+            echo "Every app is current."
+            exit 0
+          fi
+          branch=automation/sync-apps
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$branch"
+          git add -A
+          git commit -m "Sync apps from their latest source releases"
+          git push --force origin "$branch"
+          body=$(printf 'Synced by the sync-apps workflow.\n\n```json\n%s\n```\n' "$(cat sources.lock.json)")
+          gh pr view "$branch" >/dev/null 2>&1 \
+            && gh pr edit "$branch" --body "$body" \
+            || gh pr create --base main --head "$branch" --title "Sync apps from their latest source releases" --body "$body"

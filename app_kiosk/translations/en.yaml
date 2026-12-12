@@ -1,0 +1,112 @@
+{
+  "configuration": {
+    "ha_url": {
+      "name": "Home Assistant URL",
+      "description": "The URL of the Home Assistant frontend or core instance to display."
+    },
+    "ha_dashboard": {
+      "name": "Dashboard Path",
+      "description": "Dashboard path appended to the Home Assistant URL. Leave unset for lovelace, the Overview dashboard."
+    },
+    "browser_refresh": {
+      "name": "Browser Refresh Interval",
+      "description": "Seconds between automatic reloads of the page the browser is showing. 0 disables the reload. It reloads the current page and does not go home; use Return to dashboard for that. Restart after changing."
+    },
+    "ha_sidebar": {
+      "name": "Sidebar Visibility (ignored)",
+      "description": "Not used. Hide the sidebar with the kiosk-mode frontend plugin inside Home Assistant. The setting is kept only so stored values stay valid."
+    },
+    "ha_theme": {
+      "name": "Theme Override (ignored)",
+      "description": "Not used. Set the theme in the kiosk user's Home Assistant profile. The setting is kept only so stored values stay valid."
+    },
+    "dark_mode": {
+      "name": "Dark Mode",
+      "description": "Start the browser with a dark color-scheme preference (prefers-color-scheme: dark). Home Assistant follows it only when the kiosk user's theme mode is Auto. Restart after changing."
+    },
+    "screen_timeout": {
+      "name": "Screen Timeout",
+      "description": "Seconds of inactivity before blanking the display."
+    },
+    "rotate_display": {
+      "name": "Rotate Display",
+      "description": "Screen orientation (normal, right, inverted, left)."
+    },
+    "login_delay": {
+      "name": "Login Delay",
+      "description": "Seconds to keep trying the automatic login (credentials mode only). The app retries for about this long, up to 120 seconds, then leaves the login page for manual use."
+    },
+    "ignore_certificate_errors": {
+      "name": "Legacy certificate bypass (ignored)",
+      "description": "Deprecated. Use Trust a self-signed certificate and supply its public certificate instead."
+    },
+    "auth_method": {
+      "name": "Authentication Method",
+      "description": "Choose trusted networks, username/password automation, or no automatic authentication."
+    },
+    "ha_username": {
+      "name": "Home Assistant Username",
+      "description": "Username used only when Authentication Method is set to credentials."
+    },
+    "ha_password": {
+      "name": "Home Assistant Password",
+      "description": "Password used only when Authentication Method is set to credentials."
+    },
+    "api_token": {
+      "name": "Kiosk Control API Token",
+      "description": "At least 32 non-whitespace characters when the control API is enabled. Use this app-local secret in automation Bearer headers; it is not a Home Assistant access token."
+    },
+    "lock_navigation": {
+      "name": "Lock navigation",
+      "description": "Block every address except Home Assistant, and refuse new windows. On by default. Embedded sites must be listed under Allowed embedded origins."
+    },
+    "allowed_origins": {
+      "name": "Allowed embedded origins",
+      "description": "Extra origins, such as https://web.weatherwise.app, that dashboard cards may embed in an iframe while Lock navigation is on. Exact scheme://host[:port] only, with no paths or wildcards. http origins are accepted only when Allow HTTP is on. A listed site can also be opened full-screen from a link inside it; set Return to dashboard to recover. Restart after changing."
+    },
+    "return_to_dashboard": {
+      "name": "Return to dashboard",
+      "description": "Seconds between checks that the page is still on the dashboard; if it is not, the browser is sent back to the dashboard. 0 disables the check."
+    },
+    "time_zone": {
+      "name": "Time zone",
+      "description": "IANA time zone for the kiosk browser. Defaults to America/Chicago (US Central with automatic daylight saving time). Leave empty to inherit the system time zone. Restart the app after changing."
+    },
+    "allow_http": {
+      "name": "Allow HTTP",
+      "description": "Allow local Home Assistant URLs without HTTPS. Enabled by default. Disable to require HTTPS."
+    },
+    "allow_self_signed": {
+      "name": "Trust a self-signed certificate",
+      "description": "Trust the public PEM certificate below. Hostname and expiry checks remain enabled. Restart after changing."
+    },
+    "self_signed_certificate": {
+      "name": "Trusted certificate (PEM)",
+      "description": "Paste one public certificate or local CA certificate, including BEGIN/END CERTIFICATE lines. Never paste a private key."
+    },
+    "audio_enabled": {
+      "name": "Enable audio",
+      "description": "Enable dashboard playback. Disable to mute the browser and disconnect it from PulseAudio. Restart after changing."
+    },
+    "control_api_enabled": {
+      "name": "Enable control API",
+      "description": "Allow authenticated Home Assistant automations over the internal app network. Requires an API token of at least 32 characters."
+    },
+    "gpu_devices": {
+      "name": "GPU devices",
+      "description": "Select the DRM card and render node for this display. Usually card0 and renderD128."
+    },
+    "input_devices": {
+      "name": "Touchscreen and input devices",
+      "description": "Select the touchscreen and pointer event devices from Settings > System > Hardware. Other input devices are not granted access."
+    },
+    "debug_logging": {
+      "name": "Debug logging",
+      "description": "Enable detailed compositor diagnostics for troubleshooting."
+    },
+    "legacy_drm_commit": {
+      "name": "Legacy DRM commits",
+      "description": "Use legacy display commits instead of atomic ones. Enable only if the log repeats 'Atomic commit failed: Resource busy' (seen on some Intel GPUs)."
+    }
+  }
+}
