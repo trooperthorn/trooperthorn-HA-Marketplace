@@ -15,7 +15,7 @@ the hub copy is a different app to the Supervisor, with its own settings folder.
 <!-- apps:start -->
 | App | Description | Version | Source |
 | --- | --- | --- | --- |
-| chrony (local NTP with logging) | Local NTP server that logs its sync status and its clients, and can force NTP on chosen interfaces to itself. | 2026.12.12.1 | [ha_app_chrony](https://github.com/trooperthorn/ha_app_chrony) |
+| chrony (local NTP with logging) | Local NTP server that logs its sync status and its clients, and can force NTP on chosen interfaces to itself. | 2026.12.12.2 | [ha_app_chrony](https://github.com/trooperthorn/ha_app_chrony) |
 | Config Sync (Forgejo) | Two-way git synchronization of the Home Assistant configuration directory with a Forgejo (or any git) repository. Runs on the Home Assistant host, so no workstation, scheduled task, or inbound SSH is involved: host changes are committed and pushed, repository changes are pulled into /config. | 2026.10.10.1 | [ha_app_config_sync](https://github.com/trooperthorn/ha_app_config_sync) |
 | DynGlance | Self-hosted dashboard (Glance fork) with dynamic widgets, run as a Home Assistant add-on | 2026.12.12.1 | [ha_app_dynglance](https://github.com/trooperthorn/ha_app_dynglance) |
 | Grafana (hardened) | Grafana OSS behind Home Assistant Ingress with per-user roles, the SolarWinds SWIS data source built in, a recorded local-only terminal, and a custom AppArmor profile | 2026.09.17.5 | [ha_app_grafana](https://github.com/trooperthorn/ha_app_grafana) |

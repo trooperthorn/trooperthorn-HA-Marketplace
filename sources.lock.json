@@ -7,9 +7,9 @@
   },
   "chrony": {
     "path": "chrony",
-    "ref": "release:v2026.12.12.1",
+    "ref": "release:v2026.12.12.2",
     "repo": "ha_app_chrony",
-    "sha": "4b7c14f1889c7ceadad3b3034ed7f4f27421d4bc"
+    "sha": "56ae3f2e10bbfcbae2b653cd5e589731947bcc50"
   },
   "config_sync": {
     "path": "config_sync",
