@@ -27,13 +27,18 @@ The add-on exposes these options on its **Configuration** tab:
 | `home_assistant_token` | Optional Home Assistant long-lived access token, passed through as the `HA_TOKEN` env var so `custom-api` widgets can use `${env:HA_TOKEN}` - see [Displaying Home Assistant data](#displaying-home-assistant-data-on-the-dashboard). |
 | `config_upload_enabled` | Turns the passphrase-gated `/config-upload` page on or off - see [Config Upload](#config-upload). |
 | `config_upload_password` | Passphrase for that page (12+ characters, required if the toggle above is on). |
+| `secrets` | Name and value pairs that `dynglance.yml` can use as `${secret:name}` - see [Secrets](#secrets). |
 
 Everything else - pages, columns, widgets, theming, authentication - is
 configured the same way as upstream DynGlance/Glance: through
-`dynglance.yml`. On first start the add-on creates a minimal starter file at:
+`dynglance.yml`. On first start the add-on creates a starter configuration:
+`dynglance.yml` with the server settings, and `ui/pages.yml` with a Home page
+(clock, weather, search and links to Home Assistant) that Settings can edit.
+See [The starter configuration](https://github.com/trooperthorn/ha_app_dynglance/blob/main/docs/docs/home-assistant.md#the-starter-configuration).
+Both are in
 
 ```
-/addon_configs/<addon_slug>/dynglance.yml
+/addon_configs/<addon_slug>/
 ```
 
 which is reachable from the **File editor** or **Studio Code Server**
@@ -51,7 +56,7 @@ See the full configuration reference at
    mounts Home Assistant's `/config` read-only at `/homeassistant` inside the
    container, so `dynglance.yml` can `$include` YAML files you keep there
    (e.g. under a `dynglance/` folder), instead of duplicating them. See
-   [docs/docs/home-assistant.md](https://github.com/trooperthorn/ha_app_dynglance/blob/main/docs/docs/home-assistant.md#5-referencing-config-files-that-live-in-your-home-assistant-config-folder).
+   [docs/docs/home-assistant.md](https://github.com/trooperthorn/ha_app_dynglance/blob/main/docs/docs/home-assistant.md#6-referencing-config-files-that-live-in-your-home-assistant-config-folder).
 2. **Edit the file directly** via the File editor/Studio Code Server add-ons,
    as described above.
 3. **Upload or drag-and-drop from the browser** - see [Config Upload](#config-upload)
@@ -95,6 +100,57 @@ half-filled-in option can't start the app with a broken config. See
 for the full details, including how it interacts with a hand-written
 `config-upload:` section if you already have one.
 
+### Secrets
+
+Add an entry under **Secrets** on the Configuration tab for each API key or
+password your widgets need, then refer to it by name in `dynglance.yml`:
+
+```yaml
+headers:
+  X-API-KEY: "${secret:unifi_api_key}"
+```
+
+- **Name**: letters, digits, `_` and `-` only.
+- **Value**: a single line. Type `!secret unifi_api_key` here instead to use
+  the `unifi_api_key` entry of Home Assistant's own `secrets.yaml`; the
+  Supervisor looks it up before the app starts.
+- Changes apply when the app restarts. At each start the app writes every
+  entry to `/run/secrets/<name>` inside the container, readable only by the
+  app, and removes the files of entries you deleted. An entry with an invalid
+  name or a value with a line break is skipped, and the log names the entry
+  (never the value).
+- Keep the quotes around `"${secret:name}"`: the value is inserted into the
+  YAML as plain text, so without them a value with `#` or `: ` breaks the
+  file. For a value with `"` or `\`, use single quotes instead.
+- A `${secret:name}` with no matching entry stops `dynglance.yml` from
+  loading, and the log says which file it could not read.
+
+If the Configuration tab shows **Secrets** as YAML rather than as rows, use
+**Edit in YAML** from its menu and write the list there:
+
+```yaml
+secrets:
+  - name: unifi_api_key
+    value: "!secret unifi_api_key"
+```
+
+See [docs/docs/home-assistant.md](https://github.com/trooperthorn/ha_app_dynglance/blob/main/docs/docs/home-assistant.md#8-secrets-from-the-configuration-tab)
+for more.
+
+### Settings
+
+**Settings editors** is a list of Home Assistant usernames (login names, not
+display names). Those users get a **Settings** page when they open DynGlance
+from the sidebar. It shows the configuration's state, edits pages kept in
+`ui/pages.yml` next to `dynglance.yml` with a page builder or as text (with
+a history and Restore), and
+shows a banner on the dashboard when a change failed to load. It never
+writes `dynglance.yml`. Empty, the
+default, turns Settings off. A configuration that is broken at startup no
+longer stops the add-on: the sidebar says it can't load, and shows the
+error to editors, until the file is fixed. See
+[docs/docs/home-assistant.md](https://github.com/trooperthorn/ha_app_dynglance/blob/main/docs/docs/home-assistant.md#10-settings-for-chosen-home-assistant-users).
+
 ### Authentication
 
 If you add an `auth:` section to `dynglance.yml`, you need a secret key. Since
@@ -102,10 +158,11 @@ Ingress traffic only reaches the add-on over Supervisor's internal Docker
 network (already gated by your Home Assistant login), most users leave
 DynGlance's own auth disabled and rely on Ingress/HA authentication instead.
 If you do want DynGlance-level auth (e.g. because you also expose port 8080
-directly), generate a key with:
+directly), generate a key on any computer with Docker (Home Assistant OS
+has no built-in `docker exec` into the add-on):
 
 ```
-docker exec -it addon_dynglance dynglance secret:make
+docker run --rm ghcr.io/trooperthorn/ha_app_dynglance secret:make
 ```
 
 and put the result in `auth.secret-key`.
@@ -143,19 +200,30 @@ host-wide disk stats too.
 
 ### Networking / Ingress
 
-The add-on listens on port 8080 and is exposed both through Home Assistant
-Ingress (no extra port needed) and, optionally, directly on port 8080 if you
-want to reach it without going through Home Assistant (e.g. from another
-service on your network). If you don't need direct access, you can disable
-the port mapping in the add-on's **Network** tab.
+Home Assistant Ingress (the sidebar) reaches the add-on on port 8099 inside
+the container, which only accepts the Supervisor and needs no setup. Port
+8080 is for direct access without going through Home Assistant (e.g. from
+another service on your network). If you don't need direct access, you can
+disable the port mapping in the add-on's **Network** tab.
+
+Out of the box, the direct port only answers to IP addresses, names without a
+dot (such as `homeassistant`) and names ending in `.local`, `.lan`,
+`.home.arpa` or `.internal`. If you use another name, such as a public
+domain through a reverse proxy, add it to `server.allowed-hosts` in
+`dynglance.yml`; otherwise the browser gets `421 Misdirected Request`, which
+names the host to add. Ingress is not affected. See
+[`allowed-hosts`](https://github.com/trooperthorn/ha_app_dynglance/blob/main/docs/docs/configuration.md#allowed-hosts).
 
 ## Persistent data
 
-- `/config` (mapped to the add-on's `addon_config` share) holds `dynglance.yml`
+- `/config` (mapped to the add-on's `app_config` folder) holds `dynglance.yml`
   and anything else you put next to it (custom CSS, a `favicon`, etc.) - this
-  survives add-on updates/reinstalls.
+  survives add-on updates/reinstalls. To serve your own icons and images, see
+  [Using your own icons, images and CSS](https://github.com/trooperthorn/ha_app_dynglance/blob/main/docs/docs/home-assistant.md#9-using-your-own-icons-images-and-css).
 - `/data` (always private to the add-on) holds the image cache and the
   to-do widget's SQLite database, so restarting the add-on doesn't lose them.
+  The image cache (`/data/cache`, the starter `cache-dir`) is left out of
+  Home Assistant backups; it is downloaded again as needed after a restore.
 
 ## Known limitations / reliability notes
 
@@ -174,3 +242,9 @@ If you still see the add-on become unresponsive, check the add-on's log for
 widgets that time out repeatedly (a slow RSS feed, an unreachable Docker
 host, etc.) and either fix/remove that widget or increase its `cache`/
 `update-interval` so it's retried less aggressively.
+
+## Troubleshooting
+
+For widget errors, logs, testing whether the add-on can reach a service,
+and how to report a bug, see
+[docs/docs/troubleshooting.md](https://github.com/trooperthorn/ha_app_dynglance/blob/main/docs/docs/troubleshooting.md).
