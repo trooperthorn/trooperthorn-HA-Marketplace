@@ -5,9 +5,40 @@ set -e
 CONFIG_DIR=/config
 CONFIG_FILE="${CONFIG_DIR}/dynglance.yml"
 DATA_DIR=/data
+STARTER_DIR=/usr/share/dynglance/starter
 
 CONFIG_UPLOAD_BEGIN_MARKER="# BEGIN-DYNGLANCE-CONFIG-UPLOAD"
 CONFIG_UPLOAD_END_MARKER="# END-DYNGLANCE-CONFIG-UPLOAD"
+
+# Writes the "secrets" option to one file per entry for ${secret:name}.
+# See "Secrets" in docs/docs/home-assistant.md. Reads options.json with jq
+# rather than bashio::config so each value goes from jq straight into its
+# file and never passes through a shell variable or a command line.
+write_secrets() {
+    local options_file=$1 dir=$2 count i name
+    mkdir -p "${dir}"
+    chmod 0700 "${dir}"
+    # Start from an empty directory so removed entries don't linger.
+    rm -f -- "${dir:?}"/*
+    count=$(jq '.secrets // [] | length' "${options_file}")
+    for ((i = 0; i < count; i++)); do
+        # Checked in its JSON form, where a newline shows up as \n and fails.
+        name=$(jq --argjson i "${i}" '.secrets[$i].name' "${options_file}")
+        if [[ ! ${name} =~ ^\"[a-zA-Z0-9_-]+\"$ ]]; then
+            bashio::log.warning "Skipping secrets entry $((i + 1)): a name may only use letters, digits, _ and -."
+            continue
+        fi
+        name=${name:1:-1}
+        if jq -e --argjson i "${i}" '.secrets[$i].value | test("[\r\n]")' "${options_file}" > /dev/null; then
+            bashio::log.warning "Skipping secret '${name}': its value contains a line break."
+            continue
+        fi
+        # A duplicate name replaces the earlier entry. Remove first: the file
+        # is read-only and the AppArmor profile grants no capabilities.
+        rm -f -- "${dir:?}/${name}"
+        (umask 0377 && jq -j --argjson i "${i}" '.secrets[$i].value' "${options_file}" > "${dir}/${name}")
+    done
+}
 
 mkdir -p "${CONFIG_DIR}" "${DATA_DIR}/cache"
 
@@ -46,51 +77,33 @@ if [ "$(bashio::config 'config_upload_enabled')" = "true" ]; then
 fi
 export CONFIG_UPLOAD_ENABLED CONFIG_UPLOAD_PASSWORD
 
+# See "The starter configuration" in docs/docs/home-assistant.md. An existing
+# ui/pages.yml is kept, so a lost dynglance.yml doesn't cost the Settings pages.
 if [ ! -f "${CONFIG_FILE}" ]; then
     bashio::log.info "No dynglance.yml found in /config, creating a starter configuration..."
-    cat > "${CONFIG_FILE}" <<EOF
-server:
-  host: 0.0.0.0
-  port: 8080
-  cache-dir: ${DATA_DIR}/cache
-  db-path: ${DATA_DIR}/dynglance.db
-
-# Configuration reference: https://github.com/trooperthorn/ha_app_dynglance/blob/main/docs/docs/configuration.md
-# This file is on the "addon_config" share (survives updates/reinstalls); edit it with the
-# Studio Code Server / File editor add-ons.
-pages:
-  - name: Home
-    columns:
-      - size: full
-        widgets:
-          - type: clock
-          - type: server-stats
-EOF
+    cp "${STARTER_DIR}/dynglance.yml" "${CONFIG_FILE}"
+    if [ ! -e "${CONFIG_DIR}/ui/pages.yml" ]; then
+        mkdir -p "${CONFIG_DIR}/ui"
+        cp "${STARTER_DIR}/ui/pages.yml" "${CONFIG_DIR}/ui/pages.yml"
+    fi
 fi
 
-# See "Config Upload" in docs/docs/authentication.md for why a hand-written
-# config-upload: section takes precedence over this managed block.
+# The app reads CONFIG_UPLOAD_ENABLED and CONFIG_UPLOAD_PASSWORD itself (see
+# "Config Upload" in docs/docs/authentication.md). Earlier versions wrote a
+# managed block into dynglance.yml on every start; remove it once if present.
 if grep -qF "${CONFIG_UPLOAD_BEGIN_MARKER}" "${CONFIG_FILE}"; then
+    bashio::log.info "Removing the old managed config-upload block from dynglance.yml"
     sed -i "/^${CONFIG_UPLOAD_BEGIN_MARKER}\$/,/^${CONFIG_UPLOAD_END_MARKER}\$/d" "${CONFIG_FILE}"
-    # Trim the trailing blank line(s) left behind so repeated restarts don't
-    # accumulate blank lines at the end of the file forever.
     printf '%s\n' "$(cat "${CONFIG_FILE}")" > "${CONFIG_FILE}"
 fi
 
-if grep -qE '^config-upload:' "${CONFIG_FILE}"; then
-    bashio::log.warning "dynglance.yml already has its own 'config-upload:' section; the add-on's Config Upload option is ignored until you remove it."
-else
-    cat >> "${CONFIG_FILE}" <<EOF
+write_secrets "${DATA_DIR}/options.json" /run/secrets
 
-${CONFIG_UPLOAD_BEGIN_MARKER}
-# Managed by the add-on's "Config Upload" options - edits here are
-# overwritten on every restart, use the Configuration page instead.
-config-upload:
-  enabled: \${env:CONFIG_UPLOAD_ENABLED}
-  password: \${env:CONFIG_UPLOAD_PASSWORD}
-${CONFIG_UPLOAD_END_MARKER}
-EOF
-fi
+# See "Settings" in docs/docs/home-assistant.md. The port must match
+# ingress_port in config.yaml.
+export DYNGLANCE_INGRESS_PORT=8099
+DYNGLANCE_SETTINGS_EDITORS=$(jq -r '.settings_editors // [] | map(select(type == "string")) | join("\n")' "${DATA_DIR}/options.json")
+export DYNGLANCE_SETTINGS_EDITORS
 
 bashio::log.info "Starting DynGlance..."
 exec /usr/bin/dynglance --config "${CONFIG_FILE}"

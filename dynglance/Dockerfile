@@ -9,7 +9,7 @@ ARG DYNGLANCE_REF
 ARG TARGETARCH
 # Keep in sync with the `version:` field in config.yaml.
 ARG TARGETVARIANT
-ARG APP_VERSION="2026.12.12.1"
+ARG APP_VERSION="2026.12.13.16"
 
 RUN apk add --no-cache git
 
@@ -34,6 +34,7 @@ RUN apk add --no-cache tzdata curl
 WORKDIR /app
 COPY --from=builder /dynglance /usr/bin/dynglance
 COPY run.sh /run.sh
+COPY starter /usr/share/dynglance/starter
 RUN chmod a+x /run.sh /usr/bin/dynglance
 
 EXPOSE 8080/tcp

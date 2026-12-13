@@ -19,9 +19,9 @@
   },
   "dynglance": {
     "path": "ha-addon/dynglance",
-    "ref": "release:2026.12.12.1",
+    "ref": "release:2026.12.13.16",
     "repo": "ha_app_dynglance",
-    "sha": "c290230c6aca2e6868f8986899663acad3875c34"
+    "sha": "a447764ac8ecadf305cc2384db66f0fc8853df8a"
   },
   "grafana": {
     "path": "grafana",
@@ -31,15 +31,15 @@
   },
   "ha_soc_probe": {
     "path": "ha_soc_probe",
-    "ref": "release:v2026.12.11.1",
+    "ref": "release:v2026.12.12.2",
     "repo": "ha_Int_soc",
-    "sha": "097dffb6204ad780d5c7b383b187994a2aa0d9a2"
+    "sha": "6a12c498d6d85a2fe3811ebb562cf60f119fb25f"
   },
   "ha_soc_terminal": {
     "path": "ha_soc_terminal",
-    "ref": "release:v2026.12.11.1",
+    "ref": "release:v2026.12.12.2",
     "repo": "ha_Int_soc",
-    "sha": "097dffb6204ad780d5c7b383b187994a2aa0d9a2"
+    "sha": "6a12c498d6d85a2fe3811ebb562cf60f119fb25f"
   },
   "music_assistant_lm": {
     "path": "music_assistant_lm",

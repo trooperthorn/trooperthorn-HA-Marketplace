@@ -47,7 +47,13 @@ jobs:
           git commit -m "Sync apps from their latest source releases"
           git push --force origin "$branch"
           body=$(printf 'Synced by the sync-apps workflow.\n\n```json\n%s\n```\n' "$(cat sources.lock.json)")
-          gh pr view "$branch" >/dev/null 2>&1 \
-            && gh pr edit "$branch" --body "$body" \
-            || gh pr create --base main --head "$branch" --title "Sync apps from their latest source releases" --body "$body"
-          gh pr merge "$branch" --squash --delete-branch
+          # Only an open pull request may be reused: gh pr view <branch> also finds an
+          # earlier, merged one from the same branch, and the sync would never land.
+          number=$(gh pr list --head "$branch" --base main --state open --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --body "$body"
+          else
+            url=$(gh pr create --base main --head "$branch" --title "Sync apps from their latest source releases" --body "$body")
+            number=${url##*/}
+          fi
+          gh pr merge "$number" --squash --delete-branch
