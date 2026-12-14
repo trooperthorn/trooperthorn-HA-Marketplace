@@ -43,9 +43,9 @@
   },
   "nuglance": {
     "path": "ha-addon/nuglance",
-    "ref": "release:2026.12.13.23",
+    "ref": "release:2026.12.14.1",
     "repo": "ha_app_nuglance",
-    "sha": "680760fc11d74d81e85a8b4f339c80c28337f9a8"
+    "sha": "625e3cc0ad44dcce975311a8e1e3dbbc85f6aa1a"
   },
   "searxng": {
     "path": "searxng",
