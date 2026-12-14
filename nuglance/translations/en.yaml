@@ -7,7 +7,7 @@ configuration:
     description: "Optional IANA timezone, like Europe/Warsaw, for the clock widget and the log."
   home_assistant_token:
     name: "Home Assistant long-lived token"
-    description: "Passed to DynGlance as the HA_TOKEN environment variable, for widgets that use ${env:HA_TOKEN}."
+    description: "Passed to NuGlance as the HA_TOKEN environment variable, for widgets that use ${env:HA_TOKEN}."
   config_upload_enabled:
     name: "Config Upload"
     description: "Turns the passphrase-gated /config-upload page on or off."
@@ -16,7 +16,7 @@ configuration:
     description: "Passphrase for the /config-upload page. 12 characters or more; the page stays off without one."
   secrets:
     name: "Secrets"
-    description: "Values that dynglance.yml can use as ${secret:name}. Type !secret key in a value to use an entry from Home Assistant's secrets.yaml. Changes apply when the app restarts."
+    description: "Values that nuglance.yml can use as ${secret:name}. Type !secret key in a value to use an entry from Home Assistant's secrets.yaml. Changes apply when the app restarts."
     fields:
       name:
         name: "Name"
@@ -26,4 +26,4 @@ configuration:
         description: "A single line."
   settings_editors:
     name: "Settings editors"
-    description: "Home Assistant usernames (the login name, not the display name) that see Settings when they open DynGlance from the sidebar. Leave empty to turn Settings off. Changes apply when the app restarts."
+    description: "Home Assistant usernames (the login name, not the display name) that see Settings when they open NuGlance from the sidebar. Leave empty to turn Settings off. Changes apply when the app restarts."

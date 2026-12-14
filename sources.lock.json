@@ -17,12 +17,6 @@
     "repo": "ha_app_config_sync",
     "sha": "431d2d2fe018bbd196d609701c951105d3c7a460"
   },
-  "dynglance": {
-    "path": "ha-addon/dynglance",
-    "ref": "release:2026.12.13.17",
-    "repo": "ha_app_dynglance",
-    "sha": "0c172bc0792ac70da55b9370467a43a94308582a"
-  },
   "grafana": {
     "path": "grafana",
     "ref": "release:v2026.09.17.5",
@@ -46,6 +40,12 @@
     "ref": "release:v2026.12.07.1",
     "repo": "ha_app_music_assistant",
     "sha": "02deec25813e2793a3cf22bddc40d28ea6ef66df"
+  },
+  "nuglance": {
+    "path": "ha-addon/nuglance",
+    "ref": "release:2026.12.13.19",
+    "repo": "ha_app_nuglance",
+    "sha": "bf59382ec8b0ef3b9f9b92f2a35fed50ed6edbed"
   },
   "searxng": {
     "path": "searxng",

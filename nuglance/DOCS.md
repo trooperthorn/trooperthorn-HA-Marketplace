@@ -1,6 +1,6 @@
-# DynGlance Home Assistant add-on
+# NuGlance Home Assistant add-on
 
-DynGlance ([repository](https://github.com/trooperthorn/ha_app_dynglance), a fork of
+NuGlance ([repository](https://github.com/trooperthorn/ha_app_nuglance), a fork of
 [Glance](https://github.com/glanceapp/glance)) packaged as a Home Assistant
 add-on. It runs the same container as the standalone Docker image, wired up
 for Supervisor: Ingress, persistent config/cache, and optional Docker socket
@@ -10,8 +10,8 @@ access for the Docker widgets.
 
 1. In Home Assistant, go to **Settings → Add-ons → Add-on Store**.
 2. Open the **⋮** menu (top right) → **Repositories**, and add:
-   `https://github.com/trooperthorn/ha_app_dynglance`
-3. Find **DynGlance** in the store and click **Install**. The first build
+   `https://github.com/trooperthorn/ha_app_nuglance`
+3. Find **NuGlance** in the store and click **Install**. The first build
    compiles the Go binary from source and can take a few minutes.
 4. Start the add-on, then open it from the sidebar (Ingress) or via
    `http://<home-assistant-ip>:8080`.
@@ -27,14 +27,14 @@ The add-on exposes these options on its **Configuration** tab:
 | `home_assistant_token` | Optional Home Assistant long-lived access token, passed through as the `HA_TOKEN` env var so `custom-api` widgets can use `${env:HA_TOKEN}` - see [Displaying Home Assistant data](#displaying-home-assistant-data-on-the-dashboard). |
 | `config_upload_enabled` | Turns the passphrase-gated `/config-upload` page on or off - see [Config Upload](#config-upload). |
 | `config_upload_password` | Passphrase for that page (12+ characters, required if the toggle above is on). |
-| `secrets` | Name and value pairs that `dynglance.yml` can use as `${secret:name}` - see [Secrets](#secrets). |
+| `secrets` | Name and value pairs that `nuglance.yml` can use as `${secret:name}` - see [Secrets](#secrets). |
 
 Everything else - pages, columns, widgets, theming, authentication - is
-configured the same way as upstream DynGlance/Glance: through
-`dynglance.yml`. On first start the add-on creates a starter configuration:
-`dynglance.yml` with the server settings, and `ui/pages.yml` with a Home page
+configured the same way as upstream NuGlance/Glance: through
+`nuglance.yml`. On first start the add-on creates a starter configuration:
+`nuglance.yml` with the server settings, and `ui/pages.yml` with a Home page
 (clock, weather, search and links to Home Assistant) that Settings can edit.
-See [The starter configuration](https://github.com/trooperthorn/ha_app_dynglance/blob/main/docs/docs/home-assistant.md#the-starter-configuration).
+See [The starter configuration](https://github.com/trooperthorn/ha_app_nuglance/blob/main/docs/docs/home-assistant.md#the-starter-configuration).
 Both are in
 
 ```
@@ -44,19 +44,19 @@ Both are in
 which is reachable from the **File editor** or **Studio Code Server**
 add-ons as `/config` (Note: this is the *add-on's* `/config`, distinct
 from Home Assistant's own `/config`). Edit it and restart the add-on to
-apply changes, or rely on DynGlance's built-in config file watcher, which
+apply changes, or rely on NuGlance's built-in config file watcher, which
 reloads most changes automatically without a restart.
 
 See the full configuration reference at
-<https://github.com/trooperthorn/ha_app_dynglance/blob/main/docs/docs/configuration.md>.
+<https://github.com/trooperthorn/ha_app_nuglance/blob/main/docs/docs/configuration.md>.
 
 ### Three ways to get a config onto the add-on
 
 1. **Reference files already in your Home Assistant config** - the add-on
    mounts Home Assistant's `/config` read-only at `/homeassistant` inside the
-   container, so `dynglance.yml` can `$include` YAML files you keep there
-   (e.g. under a `dynglance/` folder), instead of duplicating them. See
-   [docs/docs/home-assistant.md](https://github.com/trooperthorn/ha_app_dynglance/blob/main/docs/docs/home-assistant.md#6-referencing-config-files-that-live-in-your-home-assistant-config-folder).
+   container, so `nuglance.yml` can `$include` YAML files you keep there
+   (e.g. under a `nuglance/` folder), instead of duplicating them. See
+   [docs/docs/home-assistant.md](https://github.com/trooperthorn/ha_app_nuglance/blob/main/docs/docs/home-assistant.md#6-referencing-config-files-that-live-in-your-home-assistant-config-folder).
 2. **Edit the file directly** via the File editor/Studio Code Server add-ons,
    as described above.
 3. **Upload or drag-and-drop from the browser** - see [Config Upload](#config-upload)
@@ -68,7 +68,7 @@ See the full configuration reference at
 Set the **Home Assistant long-lived token** option (Configuration tab) to a
 token from your profile (**Security** → **Long-lived access tokens** →
 **Create Token**). It's passed through as the `HA_TOKEN` env var - never
-typed into `dynglance.yml`, and never sent to the browser either, since
+typed into `nuglance.yml`, and never sent to the browser either, since
 `custom-api` fetches and renders server-side:
 
 ```yaml
@@ -83,7 +83,7 @@ typed into `dynglance.yml`, and never sent to the browser either, since
 ```
 
 Replace `homeassistant.local:8123` with your instance's address. See
-[docs/docs/home-assistant.md](https://github.com/trooperthorn/ha_app_dynglance/blob/main/docs/docs/home-assistant.md)
+[docs/docs/home-assistant.md](https://github.com/trooperthorn/ha_app_nuglance/blob/main/docs/docs/home-assistant.md)
 for more examples (multiple entities via `subrequests`, etc).
 
 ### Config Upload
@@ -91,19 +91,19 @@ for more examples (multiple entities via `subrequests`, etc).
 Set **Config Upload** to on and give it a **Config Upload passphrase**
 (12+ characters) on the Configuration tab, and a passphrase-gated
 `/config-upload` page becomes available with a file picker and a drop zone
-for replacing `dynglance.yml` or adding an `$include` fragment - no YAML
+for replacing `nuglance.yml` or adding an `$include` fragment - no YAML
 editing needed to turn it on. This passphrase is entirely separate from
-DynGlance's own dashboard auth (if any). Leaving the passphrase blank or
+NuGlance's own dashboard auth (if any). Leaving the passphrase blank or
 under 12 characters keeps the page disabled even with the toggle on, so a
 half-filled-in option can't start the app with a broken config. See
-[docs/docs/authentication.md#config-upload](https://github.com/trooperthorn/ha_app_dynglance/blob/main/docs/docs/authentication.md#config-upload)
+[docs/docs/authentication.md#config-upload](https://github.com/trooperthorn/ha_app_nuglance/blob/main/docs/docs/authentication.md#config-upload)
 for the full details, including how it interacts with a hand-written
 `config-upload:` section if you already have one.
 
 ### Secrets
 
 Add an entry under **Secrets** on the Configuration tab for each API key or
-password your widgets need, then refer to it by name in `dynglance.yml`:
+password your widgets need, then refer to it by name in `nuglance.yml`:
 
 ```yaml
 headers:
@@ -122,7 +122,7 @@ headers:
 - Keep the quotes around `"${secret:name}"`: the value is inserted into the
   YAML as plain text, so without them a value with `#` or `: ` breaks the
   file. For a value with `"` or `\`, use single quotes instead.
-- A `${secret:name}` with no matching entry stops `dynglance.yml` from
+- A `${secret:name}` with no matching entry stops `nuglance.yml` from
   loading, and the log says which file it could not read.
 
 If the Configuration tab shows **Secrets** as YAML rather than as rows, use
@@ -134,35 +134,35 @@ secrets:
     value: "!secret unifi_api_key"
 ```
 
-See [docs/docs/home-assistant.md](https://github.com/trooperthorn/ha_app_dynglance/blob/main/docs/docs/home-assistant.md#8-secrets-from-the-configuration-tab)
+See [docs/docs/home-assistant.md](https://github.com/trooperthorn/ha_app_nuglance/blob/main/docs/docs/home-assistant.md#8-secrets-from-the-configuration-tab)
 for more.
 
 ### Settings
 
 **Settings editors** is a list of Home Assistant usernames (login names, not
-display names). Those users get a **Settings** page when they open DynGlance
+display names). Those users get a **Settings** page when they open NuGlance
 from the sidebar. It shows the configuration's state, edits pages kept in
-`ui/pages.yml` next to `dynglance.yml` with a page builder or as text (with
+`ui/pages.yml` next to `nuglance.yml` with a page builder or as text (with
 a history and Restore), and
 shows a banner on the dashboard when a change failed to load. It never
-writes `dynglance.yml`. Empty, the
+writes `nuglance.yml`. Empty, the
 default, turns Settings off. A configuration that is broken at startup no
 longer stops the add-on: the sidebar says it can't load, and shows the
 error to editors, until the file is fixed. See
-[docs/docs/home-assistant.md](https://github.com/trooperthorn/ha_app_dynglance/blob/main/docs/docs/home-assistant.md#10-settings-for-chosen-home-assistant-users).
+[docs/docs/home-assistant.md](https://github.com/trooperthorn/ha_app_nuglance/blob/main/docs/docs/home-assistant.md#10-settings-for-chosen-home-assistant-users).
 
 ### Authentication
 
-If you add an `auth:` section to `dynglance.yml`, you need a secret key. Since
+If you add an `auth:` section to `nuglance.yml`, you need a secret key. Since
 Ingress traffic only reaches the add-on over Supervisor's internal Docker
 network (already gated by your Home Assistant login), most users leave
-DynGlance's own auth disabled and rely on Ingress/HA authentication instead.
-If you do want DynGlance-level auth (e.g. because you also expose port 8080
+NuGlance's own auth disabled and rely on Ingress/HA authentication instead.
+If you do want NuGlance-level auth (e.g. because you also expose port 8080
 directly), generate a key on any computer with Docker (Home Assistant OS
 has no built-in `docker exec` into the add-on):
 
 ```
-docker run --rm ghcr.io/trooperthorn/ha_app_dynglance secret:make
+docker run --rm ghcr.io/trooperthorn/ha_app_nuglance secret:make
 ```
 
 and put the result in `auth.secret-key`.
@@ -180,10 +180,10 @@ uncomment the matching rules in `apparmor.txt`). That grants root-equivalent
 access to the host, and per Supervisor's own rating logic it unconditionally
 forces the add-on's Home Assistant security rating to 1 (the minimum) - no
 combination of other settings can offset it; see
-[docs/docs/home-assistant.md#security-rating](https://github.com/trooperthorn/ha_app_dynglance/blob/main/docs/docs/home-assistant.md#security-rating)
+[docs/docs/home-assistant.md#security-rating](https://github.com/trooperthorn/ha_app_nuglance/blob/main/docs/docs/home-assistant.md#security-rating)
 for exactly how that's calculated, including a real (if partial) mitigation
 if you do enable it: Home Assistant's per-install **Protection mode** toggle
-(Settings → Add-ons → DynGlance → Info tab) determines whether the Docker
+(Settings → Add-ons → NuGlance → Info tab) determines whether the Docker
 socket is actually mounted at runtime, independent of the rating number.
 
 With `docker_api` off, this add-on reaches the **maximum score of 8**
@@ -194,7 +194,7 @@ With `docker_api` off, this add-on reaches the **maximum score of 8**
 numbers with `docker_api` off - only disk usage is genuinely limited to
 what's mounted into the container (a mount-namespace fact, not something
 any privilege flag changes). See
-[docs/docs/home-assistant.md#security-rating](https://github.com/trooperthorn/ha_app_dynglance/blob/main/docs/docs/home-assistant.md#security-rating)
+[docs/docs/home-assistant.md#security-rating](https://github.com/trooperthorn/ha_app_nuglance/blob/main/docs/docs/home-assistant.md#security-rating)
 for the full breakdown and the recommended fix (a remote agent) if you want
 host-wide disk stats too.
 
@@ -210,16 +210,16 @@ Out of the box, the direct port only answers to IP addresses, names without a
 dot (such as `homeassistant`) and names ending in `.local`, `.lan`,
 `.home.arpa` or `.internal`. If you use another name, such as a public
 domain through a reverse proxy, add it to `server.allowed-hosts` in
-`dynglance.yml`; otherwise the browser gets `421 Misdirected Request`, which
+`nuglance.yml`; otherwise the browser gets `421 Misdirected Request`, which
 names the host to add. Ingress is not affected. See
-[`allowed-hosts`](https://github.com/trooperthorn/ha_app_dynglance/blob/main/docs/docs/configuration.md#allowed-hosts).
+[`allowed-hosts`](https://github.com/trooperthorn/ha_app_nuglance/blob/main/docs/docs/configuration.md#allowed-hosts).
 
 ## Persistent data
 
-- `/config` (mapped to the add-on's `app_config` folder) holds `dynglance.yml`
+- `/config` (mapped to the add-on's `app_config` folder) holds `nuglance.yml`
   and anything else you put next to it (custom CSS, a `favicon`, etc.) - this
   survives add-on updates/reinstalls. To serve your own icons and images, see
-  [Using your own icons, images and CSS](https://github.com/trooperthorn/ha_app_dynglance/blob/main/docs/docs/home-assistant.md#9-using-your-own-icons-images-and-css).
+  [Using your own icons, images and CSS](https://github.com/trooperthorn/ha_app_nuglance/blob/main/docs/docs/home-assistant.md#9-using-your-own-icons-images-and-css).
 - `/data` (always private to the add-on) holds the image cache and the
   to-do widget's SQLite database, so restarting the add-on doesn't lose them.
   The image cache (`/data/cache`, the starter `cache-dir`) is left out of
@@ -247,4 +247,4 @@ host, etc.) and either fix/remove that widget or increase its `cache`/
 
 For widget errors, logs, testing whether the add-on can reach a service,
 and how to report a bug, see
-[docs/docs/troubleshooting.md](https://github.com/trooperthorn/ha_app_dynglance/blob/main/docs/docs/troubleshooting.md).
+[docs/docs/troubleshooting.md](https://github.com/trooperthorn/ha_app_nuglance/blob/main/docs/docs/troubleshooting.md).

@@ -3,12 +3,12 @@
 set -e
 
 CONFIG_DIR=/config
-CONFIG_FILE="${CONFIG_DIR}/dynglance.yml"
+CONFIG_FILE="${CONFIG_DIR}/nuglance.yml"
 DATA_DIR=/data
-STARTER_DIR=/usr/share/dynglance/starter
+STARTER_DIR=/usr/share/nuglance/starter
 
-CONFIG_UPLOAD_BEGIN_MARKER="# BEGIN-DYNGLANCE-CONFIG-UPLOAD"
-CONFIG_UPLOAD_END_MARKER="# END-DYNGLANCE-CONFIG-UPLOAD"
+CONFIG_UPLOAD_BEGIN_MARKER="# BEGIN-NUGLANCE-CONFIG-UPLOAD"
+CONFIG_UPLOAD_END_MARKER="# END-NUGLANCE-CONFIG-UPLOAD"
 
 # Writes the "secrets" option to one file per entry for ${secret:name}.
 # See "Secrets" in docs/docs/home-assistant.md. Reads options.json with jq
@@ -78,10 +78,10 @@ fi
 export CONFIG_UPLOAD_ENABLED CONFIG_UPLOAD_PASSWORD
 
 # See "The starter configuration" in docs/docs/home-assistant.md. An existing
-# ui/pages.yml is kept, so a lost dynglance.yml doesn't cost the Settings pages.
+# ui/pages.yml is kept, so a lost nuglance.yml doesn't cost the Settings pages.
 if [ ! -f "${CONFIG_FILE}" ]; then
-    bashio::log.info "No dynglance.yml found in /config, creating a starter configuration..."
-    cp "${STARTER_DIR}/dynglance.yml" "${CONFIG_FILE}"
+    bashio::log.info "No nuglance.yml found in /config, creating a starter configuration..."
+    cp "${STARTER_DIR}/nuglance.yml" "${CONFIG_FILE}"
     if [ ! -e "${CONFIG_DIR}/ui/pages.yml" ]; then
         mkdir -p "${CONFIG_DIR}/ui"
         cp "${STARTER_DIR}/ui/pages.yml" "${CONFIG_DIR}/ui/pages.yml"
@@ -90,9 +90,9 @@ fi
 
 # The app reads CONFIG_UPLOAD_ENABLED and CONFIG_UPLOAD_PASSWORD itself (see
 # "Config Upload" in docs/docs/authentication.md). Earlier versions wrote a
-# managed block into dynglance.yml on every start; remove it once if present.
+# managed block into nuglance.yml on every start; remove it once if present.
 if grep -qF "${CONFIG_UPLOAD_BEGIN_MARKER}" "${CONFIG_FILE}"; then
-    bashio::log.info "Removing the old managed config-upload block from dynglance.yml"
+    bashio::log.info "Removing the old managed config-upload block from nuglance.yml"
     sed -i "/^${CONFIG_UPLOAD_BEGIN_MARKER}\$/,/^${CONFIG_UPLOAD_END_MARKER}\$/d" "${CONFIG_FILE}"
     printf '%s\n' "$(cat "${CONFIG_FILE}")" > "${CONFIG_FILE}"
 fi
@@ -101,9 +101,9 @@ write_secrets "${DATA_DIR}/options.json" /run/secrets
 
 # See "Settings" in docs/docs/home-assistant.md. The port must match
 # ingress_port in config.yaml.
-export DYNGLANCE_INGRESS_PORT=8099
-DYNGLANCE_SETTINGS_EDITORS=$(jq -r '.settings_editors // [] | map(select(type == "string")) | join("\n")' "${DATA_DIR}/options.json")
-export DYNGLANCE_SETTINGS_EDITORS
+export NUGLANCE_INGRESS_PORT=8099
+NUGLANCE_SETTINGS_EDITORS=$(jq -r '.settings_editors // [] | map(select(type == "string")) | join("\n")' "${DATA_DIR}/options.json")
+export NUGLANCE_SETTINGS_EDITORS
 
-bashio::log.info "Starting DynGlance..."
-exec /usr/bin/dynglance --config "${CONFIG_FILE}"
+bashio::log.info "Starting NuGlance..."
+exec /usr/bin/nuglance --config "${CONFIG_FILE}"
