@@ -117,7 +117,7 @@ def cmd_sync(cfg: dict) -> int:
             shutil.copytree(staged, target)
         lock[app["slug"]] = {"repo": app["repo"], "path": app["path"], "ref": ref, "sha": sha}
         print(f"{app['slug']:<20} {app['repo']}@{ref} ({sha[:7]})")
-    LOCK.write_text(json.dumps(lock, indent=2, sort_keys=True) + "\n", "utf-8")
+    LOCK.write_text(json.dumps(lock, indent=2, sort_keys=True) + "\n", "utf-8", newline="\n")
     return cmd_readme(cfg)
 
 
