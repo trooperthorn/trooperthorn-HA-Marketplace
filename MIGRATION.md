@@ -10,7 +10,7 @@ its ingress URL. Installing both at once runs two copies.
 | --- | --- | --- | --- |
 | chrony | https://github.com/trooperthorn/ha_app_chrony | `64d0a946_chrony` | `dbe02451_chrony` |
 | config_sync | https://github.com/trooperthorn/ha_app_config_sync | `7064ba90_config_sync` | `dbe02451_config_sync` |
-| dynglance | https://github.com/trooperthorn/ha_app_dynglance | `71f7cda1_dynglance` | `dbe02451_dynglance` |
+| nuglance | https://github.com/trooperthorn/ha_app_dynglance | `71f7cda1_dynglance` | `dbe02451_nuglance` |
 | grafana | https://github.com/trooperthorn/ha_app_grafana | `814681ae_grafana` | `dbe02451_grafana` |
 | app_kiosk | https://github.com/trooperthorn/ha_app_kiosk | `b2ecadf4_app_kiosk` | `dbe02451_app_kiosk` |
 | music_assistant_lm | https://github.com/trooperthorn/ha_app_music_assistant | `89d05e4f_music_assistant_lm` | `dbe02451_music_assistant_lm` |
@@ -50,6 +50,11 @@ restore the partial backup from step 1.
 
 - **technitium_dns:** use [the order below](#technitium_dns-install-before-you-stop-the-old-one),
   not the general steps above.
+- **nuglance:** DynGlance was renamed to NuGlance and its slug changed, so the DynGlance that this
+  repository used to list (`dbe02451_dynglance`) is a different app too, and no longer gets updates.
+  Move it with the general steps, from `/addon_configs/dbe02451_dynglance/`, and rename
+  `dynglance.yml` to `nuglance.yml` in the new folder. The app's docs have the details under
+  "Moving from DynGlance".
 - **app_kiosk:** a display that loads the old ingress URL needs the new one.
 - **searxng:** replaces DDanii's app, whose author deprecated it. Copy `settings.yml` (and a changed
   `custom.sh`) from `/addon_configs/57fef649_searxng/` to `/addon_configs/dbe02451_searxng/`. The hub copy

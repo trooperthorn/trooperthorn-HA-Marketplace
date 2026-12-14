@@ -1,17 +1,17 @@
 #include <tunables/global>
 
-# Profile name must match the add-on slug ("dynglance" in config.yaml) -
+# Profile name must match the add-on slug ("nuglance" in config.yaml) -
 # Supervisor loads this file and attaches it automatically because it's
 # present, no `apparmor:` field needed in config.yaml. Adds +1 to the
 # add-on's Home Assistant security rating.
 #
 # This container has no s6-overlay/init system (config.yaml sets
 # `init: false`); run.sh is a plain bashio bootstrap script that `exec`s
-# straight into the dynglance binary, replacing itself as PID 1. This outer
+# straight into the nuglance binary, replacing itself as PID 1. This outer
 # profile only needs to cover that brief bootstrap (mkdir/cat/sed/grep from
 # run.sh, plus curl for the container HEALTHCHECK) before transitioning into
-# the tighter "dynglance_bin" profile below for the long-running process.
-profile dynglance flags=(attach_disconnected,mediate_deleted) {
+# the tighter "nuglance_bin" profile below for the long-running process.
+profile nuglance flags=(attach_disconnected,mediate_deleted) {
   #include <abstractions/base>
 
   file,
@@ -28,9 +28,9 @@ profile dynglance flags=(attach_disconnected,mediate_deleted) {
   /data/** rw,
 
   # Hand off to the long-running process under its own, tighter profile
-  /usr/bin/dynglance cx -> dynglance_bin,
+  /usr/bin/nuglance cx -> nuglance_bin,
 
-  profile dynglance_bin flags=(attach_disconnected,mediate_deleted) {
+  profile nuglance_bin flags=(attach_disconnected,mediate_deleted) {
     #include <abstractions/base>
     #include <abstractions/nameservice>
 
@@ -44,7 +44,7 @@ profile dynglance flags=(attach_disconnected,mediate_deleted) {
     network inet6 stream,
     network inet6 dgram,
 
-    /usr/bin/dynglance rm,
+    /usr/bin/nuglance rm,
 
     # TLS root certificates and DNS resolution config for outbound HTTPS
     /etc/ssl/certs/** r,
@@ -52,14 +52,14 @@ profile dynglance flags=(attach_disconnected,mediate_deleted) {
     /etc/hosts r,
     /etc/nsswitch.conf r,
 
-    # dynglance reads its own cgroup to identify its own container - unused
+    # nuglance reads its own cgroup to identify its own container - unused
     # unless the docker-controller widget is configured (see below), but
     # harmless to always allow.
     /proc/self/cgroup r,
 
-    # Add-on options, dynglance.yml + uploads/custom assets, and the
+    # Add-on options, nuglance.yml + uploads/custom assets, and the
     # read-only Home Assistant config / share mounts - matching this
-    # add-on's `map:` list in config.yaml. dynglance never writes to /tmp,
+    # add-on's `map:` list in config.yaml. nuglance never writes to /tmp,
     # /etc/passwd, /homeassistant, or /share, so none of those are granted
     # write access (or, for the first two, any access at all).
     /data/** rw,
