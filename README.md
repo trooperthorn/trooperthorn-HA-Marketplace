@@ -31,9 +31,9 @@ the hub copy is a different app to the Supervisor, with its own settings folder.
 <!-- apps:end -->
 
 Each app folder here is an exact copy of the app folder in its source repository at that
-repository's latest release. Changes go to the source repository, never here; the daily
+repository's latest release. Changes go to the source repository, never here; the hourly
 [sync workflow](.github/workflows/sync-apps.yml) merges a source's new release here on its own,
-after checking every folder against its source.
+after checking every folder against its source, usually within an hour of the release.
 
 ## Integrations and dashboard cards: one click each
 
