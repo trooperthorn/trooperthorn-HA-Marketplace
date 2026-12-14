@@ -1,11 +1,13 @@
 # Pull each app at its source's latest release and, once every folder matches its source,
 # merge the change into main through a pull request (main only accepts pull requests).
 # Needs "Allow GitHub Actions to create and approve pull requests" (Settings > Actions > General).
+# Runs hourly so a source release reaches the hub within about an hour; GitHub may delay a
+# scheduled run, and a run with nothing to sync ends without a pull request.
 name: Sync apps
 
 on:
   schedule:
-    - cron: "30 5 * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
