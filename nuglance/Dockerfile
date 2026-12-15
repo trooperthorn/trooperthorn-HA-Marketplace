@@ -2,14 +2,14 @@ ARG BUILD_FROM=ghcr.io/home-assistant/base:3.24@sha256:93ef607824e3f27e868f11b10
 ARG NUGLANCE_REPO=https://github.com/trooperthorn/ha_app_nuglance.git
 ARG NUGLANCE_REF=main
 
-FROM --platform=$BUILDPLATFORM golang:1.26.11-alpine3.24 AS builder
+FROM --platform=$BUILDPLATFORM golang:1.26.12-alpine3.24 AS builder
 
 ARG NUGLANCE_REPO
 ARG NUGLANCE_REF
 ARG TARGETARCH
 # Keep in sync with the `version:` field in config.yaml.
 ARG TARGETVARIANT
-ARG APP_VERSION="2026.12.14.1"
+ARG APP_VERSION="2026.12.14.2"
 
 RUN apk add --no-cache git
 

@@ -1,9 +1,9 @@
 {
   "app_kiosk": {
     "path": "wayland-kiosk",
-    "ref": "release:v2026.12.08.2",
+    "ref": "release:v2026.12.14.1",
     "repo": "ha_app_kiosk",
-    "sha": "0c3eefb4a365b02098a6e2d31b87466045bea0d8"
+    "sha": "4d52ca80b2c208311d6a4a764fc8a343e2ae9b16"
   },
   "chrony": {
     "path": "chrony",
@@ -25,27 +25,27 @@
   },
   "ha_soc_probe": {
     "path": "ha_soc_probe",
-    "ref": "release:v2026.12.12.2",
+    "ref": "release:v2026.12.13.1",
     "repo": "ha_Int_soc",
-    "sha": "6a12c498d6d85a2fe3811ebb562cf60f119fb25f"
+    "sha": "23983e30a6eb42a284f7a36d180a3461f1697955"
   },
   "ha_soc_terminal": {
     "path": "ha_soc_terminal",
-    "ref": "release:v2026.12.12.2",
+    "ref": "release:v2026.12.13.1",
     "repo": "ha_Int_soc",
-    "sha": "6a12c498d6d85a2fe3811ebb562cf60f119fb25f"
+    "sha": "23983e30a6eb42a284f7a36d180a3461f1697955"
   },
   "music_assistant_lm": {
     "path": "music_assistant_lm",
-    "ref": "release:v2026.12.07.1",
+    "ref": "release:v2026.12.14.1",
     "repo": "ha_app_music_assistant",
-    "sha": "02deec25813e2793a3cf22bddc40d28ea6ef66df"
+    "sha": "2e361709ef6dc11817d7810939e2ceabae81d03a"
   },
   "nuglance": {
     "path": "ha-addon/nuglance",
-    "ref": "release:2026.12.14.1",
+    "ref": "release:2026.12.14.2",
     "repo": "ha_app_nuglance",
-    "sha": "625e3cc0ad44dcce975311a8e1e3dbbc85f6aa1a"
+    "sha": "d3644ce9173388f76e03b296be59e7147d3c2cd0"
   },
   "searxng": {
     "path": "searxng",
@@ -61,9 +61,9 @@
   },
   "technitium_dns": {
     "path": "technitium_dns",
-    "ref": "release:v2026.12.08.1",
+    "ref": "release:v2026.12.08.2",
     "repo": "ha_app_technitium_dns",
-    "sha": "e087f966f737c7fa576d5409ac854ab404eee8d2"
+    "sha": "b52ff65263d5598c34725d4bf218eb3d7b803bb7"
   },
   "viofo_workbench": {
     "path": "viofo_workbench",
