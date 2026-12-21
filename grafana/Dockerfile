@@ -41,7 +41,7 @@
 # that runs on either. See docs/decisions.md.
 
 # ---- Stage 1: the SWIS data source backend, from this repo's own source.
-FROM golang:1.27.1-bookworm@sha256:648f440f42a0958804efb24df176f806f9d353b41f1c0627f666428e40310f6b AS swis-backend
+FROM golang:1.27.5-bookworm@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f AS swis-backend
 # The Supervisor passes BUILD_ARCH (amd64 or aarch64); a plain docker build
 # passes nothing and the machine's own architecture is used.
 ARG BUILD_ARCH
@@ -57,13 +57,13 @@ RUN set -eu; \
         go build -trimpath -ldflags="-s -w" -o "/out/gpx_swis_linux_${goarch}" ./pkg
 
 # ---- Stage 2: the plugin frontend bundle, from the same source.
-FROM node:26-bookworm-slim@sha256:cd9f682fa2885cd1056e830424764158570061c59736a1da836bc3d73df095ae AS swis-frontend
+FROM node:26-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f AS swis-frontend
 COPY plugins-src/swis-datasource /src
 WORKDIR /src
 RUN npm ci --no-audit --no-fund --ignore-scripts && npm run build
 
 # ---- Stage 3: the Technitium DNS data source backend, from this repo's own source.
-FROM golang:1.26.8-bookworm@sha256:9fdc884aacc3bec89b20ffc69f4bb369c78210e3e4f600387b5128b12c199f81 AS technitium-backend
+FROM golang:1.27.5-bookworm@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f AS technitium-backend
 ARG BUILD_ARCH
 COPY plugins-src/technitium-datasource /src
 WORKDIR /src
@@ -77,13 +77,13 @@ RUN set -eu; \
         go build -trimpath -ldflags="-s -w" -o "/out/gpx_technitium_dns_linux_${goarch}" ./pkg
 
 # ---- Stage 4: the Technitium DNS plugin frontend bundle, from the same source.
-FROM node:22-bookworm-slim@sha256:83f487e0a63425e5b4d146fb5e5be574bcbe1b7b843d3ebafdd95eaf7767a7e5 AS technitium-frontend
+FROM node:26-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f AS technitium-frontend
 COPY --from=technitium-backend /src /src
 WORKDIR /src
 RUN npm ci --no-audit --no-fund --ignore-scripts && npm run build
 
 # ---- Stage 5: the Music Assistant data source backend, from this repo's own source.
-FROM golang:1.26.8-bookworm@sha256:9fdc884aacc3bec89b20ffc69f4bb369c78210e3e4f600387b5128b12c199f81 AS musicassistant-backend
+FROM golang:1.27.5-bookworm@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f AS musicassistant-backend
 ARG BUILD_ARCH
 COPY plugins-src/musicassistant-datasource /src
 WORKDIR /src
@@ -97,13 +97,13 @@ RUN set -eu; \
         go build -trimpath -ldflags="-s -w" -o "/out/gpx_music_assistant_linux_${goarch}" ./pkg
 
 # ---- Stage 6: the Music Assistant plugin frontend bundle, from the same source.
-FROM node:22-bookworm-slim@sha256:83f487e0a63425e5b4d146fb5e5be574bcbe1b7b843d3ebafdd95eaf7767a7e5 AS musicassistant-frontend
+FROM node:26-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f AS musicassistant-frontend
 COPY --from=musicassistant-backend /src /src
 WORKDIR /src
 RUN npm ci --no-audit --no-fund --ignore-scripts && npm run build
 
 # ---- Stage 7: the Unifi Network data source backend, from this repo's own source.
-FROM golang:1.26.8-bookworm@sha256:9fdc884aacc3bec89b20ffc69f4bb369c78210e3e4f600387b5128b12c199f81 AS unifinetwork-backend
+FROM golang:1.27.5-bookworm@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f AS unifinetwork-backend
 ARG BUILD_ARCH
 COPY plugins-src/unifi-network-datasource /src
 WORKDIR /src
@@ -117,13 +117,13 @@ RUN set -eu; \
         go build -trimpath -ldflags="-s -w" -o "/out/gpx_unifi_network_linux_${goarch}" ./pkg
 
 # ---- Stage 8: the Unifi Network plugin frontend bundle, from the same source.
-FROM node:22-bookworm-slim@sha256:83f487e0a63425e5b4d146fb5e5be574bcbe1b7b843d3ebafdd95eaf7767a7e5 AS unifinetwork-frontend
+FROM node:26-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f AS unifinetwork-frontend
 COPY --from=unifinetwork-backend /src /src
 WORKDIR /src
 RUN npm ci --no-audit --no-fund --ignore-scripts && npm run build
 
 # ---- Stage 9: the Unifi Protect data source backend, from this repo's own source.
-FROM golang:1.26.8-bookworm@sha256:9fdc884aacc3bec89b20ffc69f4bb369c78210e3e4f600387b5128b12c199f81 AS unifiprotect-backend
+FROM golang:1.27.5-bookworm@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f AS unifiprotect-backend
 ARG BUILD_ARCH
 COPY plugins-src/unifi-protect-datasource /src
 WORKDIR /src
@@ -137,13 +137,13 @@ RUN set -eu; \
         go build -trimpath -ldflags="-s -w" -o "/out/gpx_unifi_protect_linux_${goarch}" ./pkg
 
 # ---- Stage 10: the Unifi Protect plugin frontend bundle, from the same source.
-FROM node:22-bookworm-slim@sha256:83f487e0a63425e5b4d146fb5e5be574bcbe1b7b843d3ebafdd95eaf7767a7e5 AS unifiprotect-frontend
+FROM node:26-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f AS unifiprotect-frontend
 COPY --from=unifiprotect-backend /src /src
 WORKDIR /src
 RUN npm ci --no-audit --no-fund --ignore-scripts && npm run build
 
 # ---- Stage 11: the Home Assistant data source backend, from this repo's own source.
-FROM golang:1.26.8-bookworm@sha256:9fdc884aacc3bec89b20ffc69f4bb369c78210e3e4f600387b5128b12c199f81 AS homeassistant-backend
+FROM golang:1.27.5-bookworm@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f AS homeassistant-backend
 ARG BUILD_ARCH
 COPY plugins-src/homeassistant-datasource /src
 WORKDIR /src
@@ -157,13 +157,13 @@ RUN set -eu; \
         go build -trimpath -ldflags="-s -w" -o "/out/gpx_home_assistant_linux_${goarch}" ./pkg
 
 # ---- Stage 12: the Home Assistant plugin frontend bundle, from the same source.
-FROM node:22-bookworm-slim@sha256:83f487e0a63425e5b4d146fb5e5be574bcbe1b7b843d3ebafdd95eaf7767a7e5 AS homeassistant-frontend
+FROM node:26-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f AS homeassistant-frontend
 COPY --from=homeassistant-backend /src /src
 WORKDIR /src
 RUN npm ci --no-audit --no-fund --ignore-scripts && npm run build
 
 # ---- Stage 13: the HA SOC data source backend, from this repo's own source.
-FROM golang:1.26.8-bookworm@sha256:9fdc884aacc3bec89b20ffc69f4bb369c78210e3e4f600387b5128b12c199f81 AS hasoc-backend
+FROM golang:1.27.5-bookworm@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f AS hasoc-backend
 ARG BUILD_ARCH
 COPY plugins-src/hasoc-datasource /src
 WORKDIR /src
@@ -177,13 +177,13 @@ RUN set -eu; \
         go build -trimpath -ldflags="-s -w" -o "/out/gpx_ha_soc_linux_${goarch}" ./pkg
 
 # ---- Stage 14: the HA SOC plugin frontend bundle, from the same source.
-FROM node:22-bookworm-slim@sha256:83f487e0a63425e5b4d146fb5e5be574bcbe1b7b843d3ebafdd95eaf7767a7e5 AS hasoc-frontend
+FROM node:26-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f AS hasoc-frontend
 COPY --from=hasoc-backend /src /src
 WORKDIR /src
 RUN npm ci --no-audit --no-fund --ignore-scripts && npm run build
 
 # ---- Stage 15: the app image.
-FROM grafana/grafana:13.2.2-ubuntu@sha256:9a68a82ec38931e1baacee5d471cf74aa42565eb49554caa5290663529de6941
+FROM grafana/grafana:13.4.0-ubuntu@sha256:65d9af843625316b85b9cb89aad4c70f12db7238630a1cc7e66a20fc94205855
 
 USER root
 
