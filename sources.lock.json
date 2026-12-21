@@ -19,9 +19,9 @@
   },
   "grafana": {
     "path": "grafana",
-    "ref": "release:v2026.09.17.5",
+    "ref": "release:v2026.12.21.1",
     "repo": "ha_app_grafana",
-    "sha": "0e6a283506ce164b63d2eb2f835323db4b52df63"
+    "sha": "e70c697eebb7b0ea146a018cbde69b323cbc4404"
   },
   "ha_soc_probe": {
     "path": "ha_soc_probe",
