@@ -49,9 +49,9 @@
   },
   "searxng": {
     "path": "searxng",
-    "ref": "release:v2026.12.21.1",
+    "ref": "release:v2026.12.21.2",
     "repo": "ha_app_searxng",
-    "sha": "2a7e7ab5e42311f5ae15ff61a02754818d017f0f"
+    "sha": "46d8386f95e5e1edeaa81c2ebd785f0f9cd68504"
   },
   "tar1090": {
     "path": "tar1090",

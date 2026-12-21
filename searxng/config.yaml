@@ -1,5 +1,5 @@
 name: "SearXNG"
-version: "2026.12.21.1"
+version: "2026.12.21.2"
 slug: "searxng"
 description: "SearXNG is a metasearch engine."
 url: "https://github.com/trooperthorn/ha_app_searxng"
@@ -24,5 +24,7 @@ map:
     path: /etc/searxng
 options:
   set_base_url_for_ingress: true
+  contact_url: ""
 schema:
   set_base_url_for_ingress: bool
+  contact_url: "str?"
