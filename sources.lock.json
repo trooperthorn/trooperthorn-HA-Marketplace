@@ -13,9 +13,9 @@
   },
   "config_sync": {
     "path": "config_sync",
-    "ref": "release:v2026.10.10.1",
+    "ref": "release:v2026.12.20.2",
     "repo": "ha_app_config_sync",
-    "sha": "431d2d2fe018bbd196d609701c951105d3c7a460"
+    "sha": "ef42d230becfad9f15240a88b11f1a69d7964cfd"
   },
   "grafana": {
     "path": "grafana",
@@ -25,15 +25,15 @@
   },
   "ha_soc_probe": {
     "path": "ha_soc_probe",
-    "ref": "release:v2026.12.20.1",
+    "ref": "release:v2026.12.20.2",
     "repo": "ha_Int_soc",
-    "sha": "397125b368449cbdf1c007e414fed9865b786e7e"
+    "sha": "ba43930b61e873d5e8f89153ab9a46f6a0b9722f"
   },
   "ha_soc_terminal": {
     "path": "ha_soc_terminal",
-    "ref": "release:v2026.12.20.1",
+    "ref": "release:v2026.12.20.2",
     "repo": "ha_Int_soc",
-    "sha": "397125b368449cbdf1c007e414fed9865b786e7e"
+    "sha": "ba43930b61e873d5e8f89153ab9a46f6a0b9722f"
   },
   "music_assistant_lm": {
     "path": "music_assistant_lm",
@@ -49,9 +49,9 @@
   },
   "searxng": {
     "path": "searxng",
-    "ref": "release:v2026.12.12.1",
+    "ref": "release:v2026.12.21.1",
     "repo": "ha_app_searxng",
-    "sha": "543ea8ae5be2d57011a1c3f5cdb598cac577efb1"
+    "sha": "2a7e7ab5e42311f5ae15ff61a02754818d017f0f"
   },
   "tar1090": {
     "path": "tar1090",
@@ -61,9 +61,9 @@
   },
   "technitium_dns": {
     "path": "technitium_dns",
-    "ref": "release:v2026.12.08.2",
+    "ref": "release:v2026.12.20.1",
     "repo": "ha_app_technitium_dns",
-    "sha": "b52ff65263d5598c34725d4bf218eb3d7b803bb7"
+    "sha": "3dd7671a582c2506908d401d619c53d88b6b2da5"
   },
   "viofo_workbench": {
     "path": "viofo_workbench",
