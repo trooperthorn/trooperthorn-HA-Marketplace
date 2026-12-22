@@ -37,9 +37,9 @@
   },
   "music_assistant_lm": {
     "path": "music_assistant_lm",
-    "ref": "release:v2026.12.14.1",
+    "ref": "release:v2026.12.21.1",
     "repo": "ha_app_music_assistant",
-    "sha": "2e361709ef6dc11817d7810939e2ceabae81d03a"
+    "sha": "7c21011558d151401c26d0a5296a2763294f45f8"
   },
   "nuglance": {
     "path": "ha-addon/nuglance",
