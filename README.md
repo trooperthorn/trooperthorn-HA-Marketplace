@@ -27,7 +27,7 @@ the hub copy is a different app to the Supervisor, with its own settings folder.
 | Whisper Vulkan | Local speech recognition with whisper.cpp and AMD Vulkan | 0.1.0 (default branch, no release yet) | [ha_app_whisper_vulkan](https://github.com/trooperthorn/ha_app_whisper_vulkan) |
 | HA SOC Probe | Optional host-level companion for the HA SOC integration. Reports the real listening TCP ports, can expose opt-in SNMPv3 AuthPriv telemetry, and can read and (opt-in, per proposed change) write the host's firewall rules on HA SOC's behalf. These are things a Python integration structurally cannot do from inside its own container, even on Home Assistant OS. | 2026.12.22.1 | [ha_Int_soc](https://github.com/trooperthorn/ha_Int_soc) |
 | HA SOC Terminal | A recorded bash terminal for the HA SOC integration that executes only on this Home Assistant server. No SSH client, no host shell, no shared sessions; every session is written to a transcript. Design and limits are in docs/TERMINAL-DESIGN.md of the HA SOC repository. | 2026.12.22.1 | [ha_Int_soc](https://github.com/trooperthorn/ha_Int_soc) |
-| SearXNG | SearXNG is a metasearch engine. | 2026.12.22.1 | [ha_app_searxng](https://github.com/trooperthorn/ha_app_searxng) |
+| SearXNG | SearXNG is a metasearch engine. | 2026.12.23.1 | [ha_app_searxng](https://github.com/trooperthorn/ha_app_searxng) |
 <!-- apps:end -->
 
 Each app folder here is an exact copy of the app folder in its source repository at that
