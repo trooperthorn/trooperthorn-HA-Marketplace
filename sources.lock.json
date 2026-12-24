@@ -25,15 +25,15 @@
   },
   "ha_soc_probe": {
     "path": "ha_soc_probe",
-    "ref": "release:v2026.12.22.1",
+    "ref": "release:v2026.12.24.1",
     "repo": "ha_Int_soc",
-    "sha": "7e0897f7517e1ba37b0b88d1599c860abdc6cdef"
+    "sha": "e2aeac482201fb0888018e438dd5d4aec2ce7acc"
   },
   "ha_soc_terminal": {
     "path": "ha_soc_terminal",
-    "ref": "release:v2026.12.22.1",
+    "ref": "release:v2026.12.24.1",
     "repo": "ha_Int_soc",
-    "sha": "7e0897f7517e1ba37b0b88d1599c860abdc6cdef"
+    "sha": "e2aeac482201fb0888018e438dd5d4aec2ce7acc"
   },
   "music_assistant_lm": {
     "path": "music_assistant_lm",
