@@ -25,15 +25,15 @@
   },
   "ha_soc_probe": {
     "path": "ha_soc_probe",
-    "ref": "release:v2026.12.27.1",
+    "ref": "release:v2026.12.30.1",
     "repo": "ha_Int_soc",
-    "sha": "a9e0c7cd0c57ff8b128113641a3bd69f660b498d"
+    "sha": "975d2a929f057fd1f23e14806fa6498eb16e6f9f"
   },
   "ha_soc_terminal": {
     "path": "ha_soc_terminal",
-    "ref": "release:v2026.12.27.1",
+    "ref": "release:v2026.12.30.1",
     "repo": "ha_Int_soc",
-    "sha": "a9e0c7cd0c57ff8b128113641a3bd69f660b498d"
+    "sha": "975d2a929f057fd1f23e14806fa6498eb16e6f9f"
   },
   "music_assistant_lm": {
     "path": "music_assistant_lm",
@@ -61,20 +61,20 @@
   },
   "technitium_dns": {
     "path": "technitium_dns",
-    "ref": "release:v2026.12.20.1",
+    "ref": "release:v2026.12.30.1",
     "repo": "ha_app_technitium_dns",
-    "sha": "3dd7671a582c2506908d401d619c53d88b6b2da5"
+    "sha": "04bc787296fe7beff55742964d2150aa4da844df"
   },
   "viofo_workbench": {
     "path": "viofo_workbench",
     "ref": "branch:main",
     "repo": "ha_app_viofo",
-    "sha": "d76705d77fdbf1eb4f92d9a241c87c8c09d546f8"
+    "sha": "d240492e67682be772caa0858f4231f9fbce653c"
   },
   "whisper_vulkan": {
     "path": "whisper_vulkan",
     "ref": "branch:main",
     "repo": "ha_app_whisper_vulkan",
-    "sha": "cb8e5ad441f45b4c4ae84d81246709124b52f70b"
+    "sha": "d944641658e8e9dde2cdf4e9ef6ef383ae6f699a"
   }
 }
